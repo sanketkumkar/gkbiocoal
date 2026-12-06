@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G.K Bio Coal - Raw Material Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f6f8;color:#222}
+header{background:#1f4e3d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}
+header small{opacity:.8}
+nav{display:flex;gap:8px;padding:10px 20px;background:#fff;border-bottom:1px solid #ddd;flex-wrap:wrap}
+nav button{padding:8px 14px;border:1px solid #1f4e3d;background:#fff;border-radius:6px;cursor:pointer}
+nav button.active{background:#1f4e3d;color:#fff}
+main{padding:20px}
+.section{display:none}
+.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.card{background:#fff;padding:14px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h4{margin:0 0 6px;font-size:13px;color:#666;font-weight:normal}
+.card .v{font-size:20px;font-weight:bold}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+th{background:#eef2f1;position:sticky;top:0}
+.box{background:#fff;padding:16px;border-radius:8px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.box h3{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+label{font-size:12px;color:#555;display:flex;flex-direction:column;gap:4px}
+input,select,textarea{padding:7px;border:1px solid #bbb;border-radius:5px;font-size:14px}
+textarea{width:100%;box-sizing:border-box;min-height:90px}
+.btn{padding:8px 14px;background:#1f4e3d;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px}
+.btn.red{background:#a33}
+.btn.gray{background:#666}
+.btn.small{padding:3px 8px;font-size:12px}
+.muted{color:#777;font-size:13px}
+.warn{color:#b35c00;font-weight:bold}
+.scroll{overflow:auto;max-height:480px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>G.K Bio Coal - Raw Material Portal</h1>
+  <small>Chandas, Washim | FY 2026-27</small>
+</header>
+
+<nav>
+  <button data-tab="dash" class="active">Dashboard</button>
+  <button data-tab="entries">Entries</button>
+  <button data-tab="analysis">Analysis &amp; Forecast</button>
+  <button data-tab="data">Import / Export</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="dash" class="section active">
+  <div class="box">
+    <div class="actions">
+      <label>From <input type="date" id="fromDate"></label>
+      <label>To <input type="date" id="toDate"></label>
+      <button class="btn gray small" id="clearRange">Clear range</button>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="two">
+    <div class="box"><h3>Monthly weight (KG)</h3><canvas id="monthChart"></canvas></div>
+    <div class="box"><h3>Seller-wise share</h3><canvas id="sellerChart"></canvas></div>
+  </div>
+  <div class="box">
+    <h3>Seller-wise summary</h3>
+    <div class="scroll"><table id="sellerTable"></table></div>
+  </div>
+  <div class="box">
+    <h3>Duplicate RST check</h3>
+    <div id="dupes" class="muted"></div>
+  </div>
+</section>
+
+<!-- ENTRIES -->
+<section id="entries" class="section">
+  <div class="box">
+    <h3 id="formTitle">Nayi entry</h3>
+    <form id="entryForm">
+      <div class="grid">
+        <label>RST NO.<input name="rst" required></label>
+        <label>DATE<input type="date" name="date" required></label>
+        <label>NAME (seller)<input name="name" required style="text-transform:uppercase"></label>
+        <label>WEIGHT (KG)<input type="number" name="weight" min="0" step="1" required></label>
+        <label>RATE (per KG)<input type="number" name="rate" min="0" step="0.01"></label>
+        <label>PAYMENT DATE<input type="date" name="payDate"></label>
+        <label>PAYMENT (Rs)<input type="number" name="payment" min="0" step="1"></label>
+        <label>MODE<select name="mode"><option value=""></option><option>Cash</option><option>Bank / UPI</option><option>Cheque</option></select></label>
+        <label>REMARK<input name="remark"></label>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit" id="saveBtn">Save entry</button>
+        <button class="btn gray" type="button" id="cancelEdit">Cancel</button>
+        <span class="muted" id="formMsg"></span>
+      </div>
+    </form>
+  </div>
+
+  <div class="box">
+    <div class="actions">
+      <input id="search" placeholder="Search name / RST / remark">
+      <select id="sellerFilter"><option value="">All sellers</option></select>
+      <span class="muted" id="countInfo"></span>
+    </div>
+    <div class="scroll" style="margin-top:10px"><table id="entryTable"></table></div>
+  </div>
+</section>
+
+<!-- ANALYSIS -->
+<section id="analysis" class="section">
+  <div class="box">
+    <h3>Forecast</h3>
+    <div class="actions">
+      <label>Kitne mahine aage? <input type="number" id="fcMonths" value="5" min="1" max="24" style="width:90px"></label>
+      <button class="btn" id="fcBtn">Calculate</button>
+    </div>
+    <div id="fcOut" style="margin-top:12px"></div>
+    <p class="muted">Ye pichle data ke average par based hai (calendar days ka average daily weight x 30.4 din per mahina). Asli aamad mausam, rate aur market par depend karegi.</p>
+  </div>
+  <div class="box">
+    <h3>Rate aur payment</h3>
+    <div id="rateOut"></div>
+  </div>
+  <div class="box">
+    <h3>Mahine-wise detail</h3>
+    <div class="scroll"><table id="monthTable"></table></div>
+  </div>
+</section>
+
+<!-- IMPORT / EXPORT -->
+<section id="data" class="section">
+  <div class="box">
+    <h3>Google Sheet se import (CSV)</h3>
+    <p class="muted">Sheet mein <b>Raw Material</b> tab ko CSV ke roop mein download karein (File &gt; Download &gt; CSV) aur yahan upload karein. Duplicate entries (same RST + date + naam + weight) skip ho jaayengi.</p>
+    <input type="file" id="csvFile" accept=".csv">
+    <p class="muted">Ya CSV text yahan paste karein:</p>
+    <textarea id="csvText" placeholder="NO.,RST NO.,DATE,NAME,WEIGHT (KG),..."></textarea>
+    <div class="actions">
+      <button class="btn" id="importBtn">Import karein</button>
+      <span id="importMsg" class="muted"></span>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Backup aur export</h3>
+    <div class="actions">
+      <button class="btn" id="exportCsv">CSV download</button>
+      <button class="btn" id="exportJson">Backup (JSON) download</button>
+      <label class="btn gray" style="cursor:pointer">JSON restore<input type="file" id="jsonFile" accept=".json" class="hidden"></label>
+      <button class="btn red" id="clearAll">Sab data delete</button>
+    </div>
+    <p class="muted">Data is browser mein save hota hai. Dusre computer par jaane ke liye pehle JSON backup download karein. Browser cache clear hone par data jaa sakta hai.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+const KEY = 'gkbiocoal_portal_v1';
+let data = load();
+let editId = null;
+let charts = {};
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ return []; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){ alert('Save nahi ho paya: ' + e.message); } }
+
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('en-IN');
+const num = v => { const x = parseFloat(String(v ?? '').replace(/,/g,'').trim()); return isNaN(x) ? 0 : x; };
+const norm = s => String(s ?? '').trim().toUpperCase().replace(/\s+/g,' ');
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+function parseDate(s){
+  s = String(s || '').trim();
+  let m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return s;
+  return '';
+}
+function showDate(iso){ if(!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}-${m}-${y}`; }
+
+function filtered(){
+  const from = $('#fromDate').value, to = $('#toDate').value;
+  return data.filter(r => (!from || r.date >= from) && (!to || r.date <= to));
+}
+
+function sorted(list){
+  return [...list].sort((a,b) => a.date.localeCompare(b.date) || (num(a.rst) - num(b.rst)));
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.tab).classList.add('active');
+  refreshAll();
+});
+
+/* ---------- Entries ---------- */
+const form = $('#entryForm');
+form.onsubmit = e => {
+  e.preventDefault();
+  const f = form.elements;
+  const rec = {
+    rst: f.rst.value.trim(),
+    date: f.date.value,
+    name: norm(f.name.value),
+    weight: num(f.weight.value),
+    rate: num(f.rate.value),
+    payDate: f.payDate.value,
+    payment: num(f.payment.value),
+    mode: f.mode.value,
+    remark: f.remark.value.trim()
+  };
+  if (!rec.date || !rec.name || rec.weight <= 0) { $('#formMsg').textContent = 'Date, naam aur weight zaroori hain.'; return; }
+  if (editId) {
+    const i = data.findIndex(r => r.id === editId);
+    if (i >= 0) data[i] = { ...data[i], ...rec };
+  } else {
+    data.push({ id: id(), ...rec });
+  }
+  save();
+  resetForm();
+  $('#formMsg').textContent = 'Save ho gaya.';
+  refreshAll();
+};
+
+function resetForm(){
+  form.reset();
+  editId = null;
+  $('#formTitle').textContent = 'Nayi entry';
+  $('#saveBtn').textContent = 'Save entry';
+  $('#cancelEdit').classList.add('hidden');
+}
+$('#cancelEdit').onclick = () => { resetForm(); $('#formMsg').textContent = ''; };
+
+function editEntry(eid){
+  const r = data.find(x => x.id === eid);
+  if (!r) return;
+  editId = eid;
+  const f = form.elements;
+  f.rst.value = r.rst; f.date.value = r.date; f.name.value = r.name;
+  f.weight.value = r.weight; f.rate.value = r.rate || ''; f.payDate.value = r.payDate || '';
+  f.payment.value = r.payment || ''; f.mode.value = r.mode || ''; f.remark.value = r.remark || '';
+  $('#formTitle').textContent = 'Entry edit karein';
+  $('#saveBtn').textContent = 'Update karein';
+  $('#cancelEdit').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteEntry(eid){
+  if (!confirm('Ye entry delete karni hai?')) return;
+  data = data.filter(x => x.id !== eid);
+  save();
+  refreshAll();
+}
+
+function renderEntries(){
+  const q = $('#search').value.trim().toLowerCase();
+  const s = $('#sellerFilter').value;
+  const list = sorted(data).filter(r =>
+    (!s || r.name === s) &&
+    (!q || (r.name + ' ' + r.rst + ' ' + r.remark).toLowerCase().includes(q)));
+  const sellers = [...new Set(data.map(r => r.name))].sort();
+  const sel = $('#sellerFilter');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All sellers</option>' + sellers.map(x => `<option ${x===cur?'selected':''}>${x}</option>`).join('');
+  $('#countInfo').textContent = `${list.length} entries | ${fmt(list.reduce((a,r)=>a+r.weight,0))} KG`;
+  const rows = list.map((r,i) => `
+    <tr>
+      <td>${i+1}</td><td>${r.rst}</td><td>${showDate(r.date)}</td><td>${r.name}</td>
+      <td style="text-align:right">${fmt(r.weight)}</td>
+      <td style="text-align:right">${r.rate ? r.rate : ''}</td>
+      <td style="text-align:right">${r.rate ? fmt(r.weight*r.rate) : ''}</td>
+      <td>${showDate(r.payDate)}</td><td style="text-align:right">${r.payment ? fmt(r.payment) : ''}</td>
+      <td>${r.mode||''}</td><td>${r.remark||''}</td>
+      <td class="row-actions"><button class="btn small" onclick="editEntry('${r.id}')">Edit</button><button class="btn small red" onclick="deleteEntry('${r.id}')">Del</button></td>
+    </tr>`).join('');
+  $('#entryTable').innerHTML = `<thead><tr><th>#</th><th>RST</th><th>Date</th><th>Name</th><th>KG</th><th>Rate</th><th>Amount</th><th>Pay date</th><th>Payment</th><th>Mode</th><th>Remark</th><th></th></tr></thead><tbody>${rows}</tbody>`;
+}
+$('#search').oninput = renderEntries;
+$('#sellerFilter').onchange = renderEntries;
+
+/* ---------- Dashboard ---------- */
+function destroy(k){ if (charts[k]) { charts[k].destroy(); delete charts[k]; } }
+
+function renderDash(){
+  const list = filtered();
+  const total = list.reduce((a,r)=>a+r.weight,0);
+  const days = new Set(list.map(r=>r.date)).size;
+  const sellers = new Set(list.map(r=>r.name)).size;
+  const avgEntry = list.length ? total/list.length : 0;
+  const dupCount = findDupes().length;
+  $('#cards').innerHTML = [
+    ['Total weight (KG)', fmt(total)],
+    ['Entries', list.length],
+    ['Active din', days],
+    ['Avg per active din (KG)', days ? fmt(total/days) : 0],
+    ['Avg per entry (KG)', fmt(avgEntry)],
+    ['Sellers', sellers],
+    ['Duplicate RST', dupCount]
+  ].map(([t,v]) => `<div class="card"><h4>${t}</h4><div class="v">${v}</div></div>`).join('');
+
+  // seller summary
+  const by = {};
+  list.forEach(r => { by[r.name] = by[r.name] || { n:0, kg:0 }; by[r.name].n++; by[r.name].kg += r.weight; });
+  const arr = Object.entries(by).sort((a,b)=>b[1].kg-a[1].kg);
+  $('#sellerTable').innerHTML = `<thead><tr><th>Seller</th><th>Entries</th><th>Total KG</th><th>Share %</th><th>Avg per entry</th></tr></thead><tbody>` +
+    arr.map(([n,v]) => `<tr><td>${n}</td><td>${v.n}</td><td style="text-align:right">${fmt(v.kg)}</td><td style="text-align:right">${total?(v.kg/total*100).toFixed(1):0}</td><td style="text-align:right">${fmt(v.kg/v.n)}</td></tr>`).join('') + '</tbody>';
+
+  // charts
+  const months = monthly(list);
+  destroy('month'); destroy('seller');
+  if (window.Chart) {
+    charts.month = new Chart($('#monthChart'), { type:'bar',
+      data:{ labels: months.map(m=>m.key), datasets:[{ label:'KG', data: months.map(m=>m.kg), backgroundColor:'#1f4e3d' }] },
+      options:{ plugins:{legend:{display:false}} } });
+    charts.seller = new Chart($('#sellerChart'), { type:'doughnut',
+      data:{ labels: arr.map(a=>a[0]), datasets:[{ data: arr.map(a=>a[1].kg) }] } });
+  }
+
+  // duplicates
+  const d = findDupes();
+  $('#dupes').innerHTML = d.length
+    ? '<span class="warn">Ye RST numbers ek se zyada entries mein hain:</span><br>' + d.map(x => `RST ${x.rst}: ${x.count} entries (${x.names})`).join('<br>')
+    : 'Koi duplicate RST nahi mila.';
+}
+
+function findDupes(){
+  const m = {};
+  data.forEach(r => { if (!r.rst) return; (m[r.rst] = m[r.rst] || []).push(r); });
+  return Object.entries(m).filter(([k,v]) => v.length > 1)
+    .map(([k,v]) => ({ rst:k, count:v.length, names:[...new Set(v.map(r=>r.name))].join(', ') }));
+}
+
+function monthly(list){
+  const m = {};
+  list.forEach(r => { const k = r.date.slice(0,7); m[k] = m[k] || { key:k, kg:0, n:0, amt:0, paid:0 };
+    m[k].kg += r.weight; m[k].n++; m[k].amt += r.rate ? r.weight*r.rate : 0; m[k].paid += r.payment || 0; });
+  return Object.values(m).sort((a,b)=>a.key.localeCompare(b.key));
+}
+
+$('#fromDate').onchange = refreshAll;
+$('#toDate').onchange = refreshAll;
+$('#clearRange').onclick = () => { $('#fromDate').value=''; $('#toDate').value=''; refreshAll(); };
+
+/* ---------- Analysis ---------- */
+function renderAnalysis(){
+  const list = filtered();
+  const m = monthly(list);
+  $('#monthTable').innerHTML = `<thead><tr><th>Mahina</th><th>Entries</th><th>Total KG</th><th>Avg per entry</th><th>Amount (Rs)</th><th>Payment (Rs)</th></tr></thead><tbody>` +
+    m.map(x => `<tr><td>${x.key}</td><td>${x.n}</td><td style="text-align:right">${fmt(x.kg)}</td><td style="text-align:right">${fmt(x.kg/x.n)}</td><td style="text-align:right">${x.amt?fmt(x.amt):''}</td><td style="text-align:right">${x.paid?fmt(x.paid):''}</td></tr>`).join('') + '</tbody>';
+  renderRate(list);
+  runForecast();
+}
+
+function renderRate(list){
+  const rated = list.filter(r => r.rate > 0);
+  const kgRated = rated.reduce((a,r)=>a+r.weight,0);
+  const amt = rated.reduce((a,r)=>a+r.weight*r.rate,0);
+  const paid = list.reduce((a,r)=>a+(r.payment||0),0);
+  const wavg = kgRated ? amt/kgRated : 0;
+  $('#rateOut').innerHTML = `
+    <div class="cards" style="margin:0">
+      <div class="card"><h4>Rate wali entries</h4><div class="v">${rated.length} / ${list.length}</div></div>
+      <div class="card"><h4>Weighted avg rate (Rs/KG)</h4><div class="v">${wavg ? wavg.toFixed(2) : '-'}</div></div>
+      <div class="card"><h4>Total amount (Rs)</h4><div class="v">${fmt(amt)}</div></div>
+      <div class="card"><h4>Total payment (Rs)</h4><div class="v">${fmt(paid)}</div></div>
+      <div class="card"><h4>Baki (Rs)</h4><div class="v">${fmt(amt - paid)}</div></div>
+    </div>
+    <p class="muted">Baki = rate wali entries ka amount minus total payment. Agar payment sirf kuch entries par likha hai, to ye number galat dikh sakta hai.</p>`;
+}
+
+function runForecast(){
+  const list = filtered();
+  const n = Math.max(1, parseInt($('#fcMonths').value) || 5);
+  if (!list.length) { $('#fcOut').textContent = 'Is range mein data nahi hai.'; return; }
+  const dates = list.map(r=>r.date).sort();
+  const start = new Date(dates[0]), end = new Date(dates[dates.length-1]);
+  const calDays = Math.round((end - start)/86400000) + 1;
+  const total = list.reduce((a,r)=>a+r.weight,0);
+  const daily = total / calDays;
+  const monthKg = daily * 30.4;
+  const est = monthKg * n;
+  $('#fcOut').innerHTML = `
+    <div class="cards" style="margin:0">
+      <div class="card"><h4>Calendar days (pehli se aakhri entry)</h4><div class="v">${calDays}</div></div>
+      <div class="card"><h4>Avg daily KG</h4><div class="v">${fmt(daily)}</div></div>
+      <div class="card"><h4>Avg per mahina KG</h4><div class="v">${fmt(monthKg)}</div></div>
+      <div class="card"><h4>Agle ${n} mahine (estimate KG)</h4><div class="v">${fmt(est)}</div></div>
+    </div>
+    <p class="muted">Range: ${fmt(est*0.9)} se ${fmt(est*1.1)} KG (+/- 10%).</p>`;
+}
+$('#fcBtn').onclick = runForecast;
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i=0;i<text.length;i++){
+    const c = text[i];
+    if (q){
+      if (c === '"' && text[i+1] === '"'){ cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += c;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+
+function importCSV(text){
+  const rows = parseCSV(text);
+  if (rows.length < 2) return { added:0, skipped:0, msg:'CSV mein data nahi mila.' };
+  const head = rows[0].map(h => h.replace(/\(.*?\)/g,'').trim().toUpperCase());
+  const col = {
+    rst: head.findIndex(h => h.startsWith('RST')),
+    date: head.findIndex(h => h === 'DATE'),
+    name: head.findIndex(h => h === 'NAME'),
+    weight: head.findIndex(h => h.startsWith('WEIGHT')),
+    rate: head.findIndex(h => h.startsWith('RATE')),
+    payDate: head.findIndex(h => h === 'PAYMENT DATE'),
+    payment: head.findIndex(h => h === 'PAYMENT'),
+    mode: head.findIndex(h => h === 'MODE'),
+    remark: head.findIndex(h => h === 'REMARK')
+  };
+  if (col.date < 0 || col.name < 0 || col.weight < 0) return { added:0, skipped:0, msg:'Header mein DATE, NAME aur WEIGHT column nahi mila.' };
+  const get = (r,k) => (col[k] >= 0 ? (r[col[k]] || '') : '').trim();
+  const existing = new Set(data.map(r => `${r.rst}|${r.date}|${r.name}|${r.weight}`));
+  let added = 0, skipped = 0;
+  rows.slice(1).forEach(r => {
+    const name = norm(get(r,'name'));
+    const date = parseDate(get(r,'date'));
+    const weight = num(get(r,'weight'));
+    if (!name || /TOTAL/.test(name) || !date || weight <= 0) { skipped++; return; }
+    const rec = { rst:get(r,'rst'), date, name, weight, rate:num(get(r,'rate')),
+      payDate: parseDate(get(r,'payDate')), payment: num(get(r,'payment')), mode:get(r,'mode'), remark:get(r,'remark') };
+    const key = `${rec.rst}|${rec.date}|${rec.name}|${rec.weight}`;
+    if (existing.has(key)) { skipped++; return; }
+    existing.add(key);
+    data.push({ id:id(), ...rec });
+    added++;
+  });
+  save();
+  return { added, skipped, msg:`${added} entries add hui, ${skipped} skip hui (khali, total, ya duplicate).` };
+}
+
+$('#importBtn').onclick = () => {
+  const t = $('#csvText').value;
+  if (!t.trim()) { $('#importMsg').textContent = 'Pehle CSV paste karein ya file chunein.'; return; }
+  $('#importMsg').textContent = importCSV(t).msg;
+  refreshAll();
+};
+$('#csvFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { $('#importMsg').textContent = importCSV(String(rd.result)).msg; refreshAll(); };
+  rd.readAsText(f);
+};
+
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; a.click();
+}
+$('#exportCsv').onclick = () => {
+  const head = ['NO','RST NO','DATE','NAME','WEIGHT (KG)','RATE','AMOUNT','PAYMENT DATE','PAYMENT','MODE','REMARK'];
+  const esc = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+  const lines = [head.join(',')].concat(sorted(data).map((r,i) => [
+    i+1, r.rst, showDate(r.date), r.name, r.weight, r.rate||'', r.rate ? r.weight*r.rate : '', showDate(r.payDate), r.payment||'', r.mode, r.remark
+  ].map(esc).join(',')));
+  download('raw_material.csv', lines.join('\n'), 'text/csv');
+};
+$('#exportJson').onclick = () => download('gk_bio_coal_backup.json', JSON.stringify(data, null, 2), 'application/json');
+$('#jsonFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const arr = JSON.parse(String(rd.result));
+      if (!Array.isArray(arr)) throw new Error('format galat hai');
+      if (!confirm(`${arr.length} entries restore hongi aur current data replace ho jayega. Aage badhein?`)) return;
+      data = arr; save(); refreshAll(); alert('Restore ho gaya.');
+    } catch(err) { alert('Restore nahi hua: ' + err.message); }
+  };
+  rd.readAsText(f);
+};
+$('#clearAll').onclick = () => {
+  if (!confirm('Sab data delete ho jayega. Pakka?')) return;
+  data = []; save(); refreshAll();
+};
+
+/* ---------- Refresh ---------- */
+function refreshAll(){
+  renderEntries();
+  renderDash();
+  renderAnalysis();
+}
+refreshAll();
+</script>
+</body>
+</html>
