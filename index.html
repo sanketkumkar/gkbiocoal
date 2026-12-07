@@ -301,6 +301,35 @@ function download(name, text, type){
 let data = [];
 let editId = null;
 let charts = {};
+// Paste the Raw Material Apps Script web app URL (ends with /exec) here once. Leave '' to use the CSV upload only.
+const DEFAULT_RAW_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmrg_z0mSuGlssS6jDL92T5jhfAmI6RT9ou0r25lQjj3coSxHFfWWarf70V4oieqcn/exec';
+function rawUrl(){ return ((localStorage.getItem('gkbio_raw_url') || '').trim() || DEFAULT_RAW_SCRIPT_URL); }
+async function rawCall(payload){
+  const url = rawUrl();
+  if (!url) throw new Error('Raw material URL is not set');
+  const body = { ...payload, password: sessionStorage.getItem('gkbio_pw') || '' };
+  const r = await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return r.json();
+}
+function rawPayload(r){
+  return { date: r.date, rst: r.rst, name: r.name === NO_NAME ? '' : r.name, weight: r.weight, rate: r.rate,
+    payDate: r.payDate, payment: r.payment, mode: r.mode, remark: r.remark };
+}
+async function loadRawFromServer(){
+  const url = rawUrl();
+  try {
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list', { cache:'no-store' });
+    const res = await r.json();
+    if (!res.ok) throw new Error(res.error || 'request failed');
+    data = res.rows.map(x => ({
+      id: 'r' + x.row, row: x.row, rst: String(x.rst || '').trim(), date: parseDate(x.date),
+      name: norm(x.name) || NO_NAME, weight: num(x.weight), rate: num(x.rate),
+      payDate: parseDate(x.payDate), payment: num(x.payment), mode: x.mode || '', remark: x.remark || ''
+    })).filter(t => t.weight > 0);
+    saveRaw(); refreshAll();
+  } catch(err) { console.warn('Raw material load failed:', err.message); }
+}
+
 function loadRaw(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ return []; } }
 function saveRaw(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){ alert('Could not save: ' + e.message); } }
 data = loadRaw();
@@ -331,6 +360,19 @@ form.onsubmit = e => {
     mode: f.mode.value, remark: f.remark.value.trim()
   };
   if (!rec.date || rec.weight <= 0) { $('#formMsg').textContent = 'Date and weight are required.'; return; }
+  if (rawUrl()) {
+    if (!isAdmin()) { $('#formMsg').textContent = 'Only admin can save.'; return; }
+    const ent = editId ? data.find(r => r.id === editId) : null;
+    $('#formMsg').textContent = 'Saving...';
+    rawCall(ent ? { action:'update', row: ent.row, data: rawPayload(rec) } : { action:'add', data: rawPayload(rec) })
+      .then(res => {
+        if (!res.ok) throw new Error(res.error || 'save failed');
+        resetForm(); $('#formMsg').textContent = 'Saved to the sheet.';
+        return loadRawFromServer();
+      })
+      .catch(err => { $('#formMsg').textContent = 'Could not save: ' + err.message; });
+    return;
+  }
   if (editId) {
     const i = data.findIndex(r => r.id === editId);
     if (i >= 0) data[i] = { ...data[i], ...rec };
@@ -363,6 +405,14 @@ function editEntry(eid){
 }
 function deleteEntry(eid){
   if (!confirm('Delete this entry?')) return;
+  if (rawUrl()) {
+    const ent = data.find(x => x.id === eid);
+    if (!ent) return;
+    rawCall({ action:'delete', row: ent.row })
+      .then(res => { if (!res.ok) throw new Error(res.error || 'delete failed'); return loadRawFromServer(); })
+      .catch(err => alert('Could not delete: ' + err.message));
+    return;
+  }
   data = data.filter(x => x.id !== eid);
   saveRaw(); refreshAll();
 }
@@ -501,7 +551,7 @@ $('#fcBtn').onclick = runForecast;
 $('#fcMonths').oninput = runForecast;
 
 /* ---------- raw material CSV import / export ---------- */
-function importRawCSV(text){
+function importRawCSVLocal(text){
   const rows = parseCSV(text.replace(/^\uFEFF/, ''));
   const hi = rows.findIndex(r => r.some(c => norm(c) === 'NAME') && r.some(c => norm(c).startsWith('WEIGHT')));
   if (hi < 0) return { added:0, skipped:0, msg:'Header row not found (NAME and WEIGHT columns needed). Check that you chose the correct CSV.' };
@@ -596,6 +646,17 @@ function ensureSummary(){
     if (!existing.has(key)) { data.push({ id: uid(), ...s }); added++; }
   });
   if (added) saveRaw();
+}
+
+function importRawCSV(text){
+  const before = data.length;
+  const res = importRawCSVLocal(text);
+  if (rawUrl() && isAdmin() && res.added) {
+    rawCall({ action:'bulk', rows: data.slice(before).map(rawPayload) })
+      .then(r => { if (!r.ok) throw new Error(r.error || 'upload failed'); return loadRawFromServer(); })
+      .catch(err => alert('Could not send rows to the sheet: ' + err.message));
+  }
+  return res;
 }
 
 /* ================= TRANSPORT TRACKER ================= */
@@ -930,6 +991,7 @@ function refreshAll(){
 }
 
 async function autoLoad(){
+  if (rawUrl()) { refreshAll(); return; }
   const FLAG = 'gkbio_raw_csv_loaded_v1';
   let flag = null;
   try { flag = localStorage.getItem(FLAG); } catch(e) {}
@@ -960,6 +1022,7 @@ applyRole();
 refreshAll();
 autoLoad();
 if (scriptUrl()) loadFromServer();
+if (rawUrl()) loadRawFromServer();
 </script>
 </body>
 </html>
