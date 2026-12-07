@@ -67,7 +67,6 @@ body.user .row-actions{display:none!important}
   <button data-tab="entries">Entries</button>
   <button data-tab="analysis">Analysis &amp; Forecast</button>
   <button data-tab="transport">Transport Tracker</button>
-  <button data-tab="data" class="admin-only">Import / Export</button>
 </nav>
 
 <main>
@@ -99,6 +98,16 @@ body.user .row-actions{display:none!important}
 <!-- ENTRIES -->
 <section id="entries" class="section">
   <p class="muted" id="rawMsg"></p>
+  <div class="box admin-only">
+    <h3>Data source</h3>
+    <p class="muted">Raw material is read from this Google Sheet (shared as "Anyone with the link: Viewer").</p>
+    <div class="grid">
+      <label>Google Sheet ID<input id="rawSheetInput" placeholder="Sheet ID from the link"></label>
+      <label>Tab name<input id="rawTabInput" placeholder="Raw Material"></label>
+      <label>Apps Script URL (admin edits)<input id="rawScriptInput" placeholder="https://script.google.com/macros/s/.../exec"></label>
+    </div>
+    <div class="actions"><button class="btn" id="rawLoadBtn">Load from Google Sheet</button></div>
+  </div>
   <div class="box admin-only">
     <h3 id="formTitle">New entry</h3>
     <form id="entryForm">
@@ -220,30 +229,7 @@ body.user .row-actions{display:none!important}
   </div>
 </section>
 
-<!-- IMPORT / EXPORT -->
-<section id="data" class="section">
-  <div class="box">
-    <h3>Import raw material (CSV from Google Sheet)</h3>
-    <p class="muted">Download the <b>Raw Material</b> tab as CSV (File &gt; Download &gt; CSV) and upload it here. Duplicate entries (same RST + date + name + weight) are skipped.</p>
-    <input type="file" id="csvFile" accept=".csv">
-    <p class="muted">Or paste CSV text here:</p>
-    <textarea id="csvText" placeholder="NO.,RST NO.,DATE,NAME,WEIGHT (KG),..."></textarea>
-    <div class="actions">
-      <button class="btn" id="importBtn">Import</button>
-      <span id="importMsg" class="muted"></span>
-    </div>
-  </div>
-  <div class="box">
-    <h3>Backup and export</h3>
-    <div class="actions">
-      <button class="btn" id="exportCsv">Download CSV</button>
-      <button class="btn" id="exportJson">Download backup (JSON)</button>
-      <label class="btn gray" style="cursor:pointer">Restore JSON<input type="file" id="jsonFile" accept=".json" class="hidden"></label>
-      <button class="btn red" id="clearAll">Delete all raw material data</button>
-    </div>
-    <p class="muted">Data is saved in this browser. To use it on another computer, download a JSON backup first. Clearing browser cache may remove the data.</p>
-  </div>
-</section>
+
 
 </main>
 
@@ -304,6 +290,51 @@ let editId = null;
 let charts = {};
 // Paste the Raw Material Apps Script web app URL (ends with /exec) here once. Leave '' to use the CSV upload only.
 const DEFAULT_RAW_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmrg_z0mSuGlssS6jDL92T5jhfAmI6RT9ou0r25lQjj3coSxHFfWWarf70V4oieqcn/exec';
+// ---- Raw material: read from the Google Sheet (same idea as transport: Sheet ID) ----
+const DEFAULT_RAW_SHEET_ID = '1Hdpce5qfYwjVuyq4mWcnZoZTYpZjvIxGOd-GrJBue7s';
+function rawSheetId(){ return (localStorage.getItem('gkbio_raw_sheet') || '').trim() || DEFAULT_RAW_SHEET_ID; }
+function rawTab(){ return (localStorage.getItem('gkbio_raw_tab') || '').trim() || 'Raw Material'; }
+function cellText(c){ if (!c) return ''; if (c.f != null && c.f !== '') return String(c.f); return c.v == null ? '' : String(c.v); }
+// Google Sheets' own JSON endpoint, read with a script tag (JSONP)
+function gvizGet(sheetId, tab){
+  return new Promise((resolve, reject) => {
+    const cb = 'gviz_' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); reject(new Error('timeout, try again')); }, 25000);
+    function cleanup(){ clearTimeout(timer); delete window[cb]; s.remove(); }
+    window[cb] = resp => { cleanup(); resolve(resp); };
+    s.onerror = () => { cleanup(); reject(new Error('the sheet could not be read (check that it is shared as "Anyone with the link: Viewer", the Sheet ID and the tab name)')); };
+    s.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=responseHandler:${cb}&headers=0&tq=select%20*` +
+            (tab ? `&sheet=${encodeURIComponent(tab)}` : '');
+    document.head.appendChild(s);
+  });
+}
+// Finds the header row (NAME and WEIGHT columns) and maps the rows to entries. Row = sheet row number.
+function parseRawRows(rows){
+  const hi = rows.findIndex(r => r.some(c => norm(c) === 'NAME') && r.some(c => norm(c).startsWith('WEIGHT')));
+  if (hi < 0) return { ok:false, msg:'header row not found (NAME and WEIGHT columns needed)' };
+  const head = rows[hi].map(cleanHead);
+  const col = {
+    rst: head.findIndex(h => h.startsWith('RST')), date: head.findIndex(h => h === 'DATE'),
+    name: head.findIndex(h => h === 'NAME'), weight: head.findIndex(h => h.startsWith('WEIGHT')),
+    rate: head.findIndex(h => h.startsWith('RATE')), payDate: head.findIndex(h => h === 'PAYMENT DATE'),
+    payment: head.findIndex(h => h === 'PAYMENT'), mode: head.findIndex(h => h === 'MODE'),
+    remark: head.findIndex(h => h === 'REMARK')
+  };
+  const get = (r,k) => (col[k] >= 0 ? (r[col[k]] || '') : '').trim();
+  const list = [];
+  for (let i = hi + 1; i < rows.length; i++) {
+    const r = rows[i];
+    const weight = num(get(r,'weight'));
+    const name = norm(get(r,'name')) || NO_NAME;
+    const date = parseDate(get(r,'date'));
+    if (weight <= 0 || (!date && !/TOTAL/.test(name))) continue;
+    list.push({ id:'r' + (i + 1), row: i + 1, rst: get(r,'rst'), date, name, weight,
+      rate: num(get(r,'rate')), payDate: parseDate(get(r,'payDate')), payment: num(get(r,'payment')),
+      mode: get(r,'mode'), remark: get(r,'remark') });
+  }
+  return { ok:true, list };
+}
 function rawUrl(){ return ((localStorage.getItem('gkbio_raw_url') || '').trim() || DEFAULT_RAW_SCRIPT_URL); }
 async function rawCall(payload){
   const url = rawUrl();
@@ -317,17 +348,15 @@ function rawPayload(r){
     payDate: r.payDate, payment: r.payment, mode: r.mode, remark: r.remark };
 }
 async function loadRawFromServer(){
-  const url = rawUrl();
   const msg = m => { const el = document.getElementById('rawMsg'); if (el) el.textContent = m; };
   msg('Loading raw material from the Google Sheet...');
   try {
-    const res = await jsonpGet(url);
-    if (!res.ok) throw new Error(res.error || 'request failed');
-    data = res.rows.map(x => ({
-      id: 'r' + x.row, row: x.row, rst: String(x.rst || '').trim(), date: parseDate(x.date),
-      name: norm(x.name) || NO_NAME, weight: num(x.weight), rate: num(x.rate),
-      payDate: parseDate(x.payDate), payment: num(x.payment), mode: x.mode || '', remark: x.remark || ''
-    })).filter(t => t.weight > 0);
+    const resp = await gvizGet(rawSheetId(), rawTab());
+    if (resp.status === 'error' || !resp.table) throw new Error((resp.errors && resp.errors[0] && resp.errors[0].detailed_message) || 'sheet not accessible');
+    const rows = (resp.table.rows || []).map(r => (r.c || []).map(cellText));
+    const parsed = parseRawRows(rows);
+    if (!parsed.ok) throw new Error(parsed.msg);
+    data = parsed.list;
     saveRaw(); refreshAll();
     msg(`${data.length} raw material entries loaded from the Google Sheet.`);
   } catch(err) {
@@ -593,50 +622,6 @@ function importRawCSVLocal(text){
   saveRaw();
   return { added, skipped, msg:`${added} entries added, ${skipped} skipped (blank, total, or duplicate).` };
 }
-
-$('#importBtn').onclick = () => {
-  const t = $('#csvText').value;
-  if (!t.trim()) { $('#importMsg').textContent = 'Choose a file or paste CSV first.'; return; }
-  $('#importMsg').textContent = importRawCSV(t).msg;
-  refreshAll();
-};
-$('#csvFile').onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
-  $('#importMsg').textContent = 'Reading file...';
-  const rd = new FileReader();
-  rd.onload = () => {
-    const res = importRawCSV(String(rd.result));
-    $('#importMsg').textContent = `"${f.name}": ${res.msg}`;
-    refreshAll(); e.target.value = '';
-  };
-  rd.onerror = () => { $('#importMsg').textContent = 'Could not read the file. Try pasting the CSV.'; };
-  rd.readAsText(f);
-};
-$('#exportCsv').onclick = () => {
-  const head = ['NO','RST NO','DATE','NAME','WEIGHT (KG)','RATE','AMOUNT','PAYMENT DATE','PAYMENT','MODE','REMARK'];
-  const lines = [head.join(',')].concat(sorted(data).map((r,i) => [
-    i+1, r.rst, showDate(r.date), r.name, r.weight, r.rate||'', r.rate ? r.weight*r.rate : '', showDate(r.payDate), r.payment||'', r.mode, r.remark
-  ].map(esc).join(',')));
-  download('raw_material.csv', lines.join('\n'), 'text/csv');
-};
-$('#exportJson').onclick = () => download('gk_bio_coal_backup.json', JSON.stringify(data, null, 2), 'application/json');
-$('#jsonFile').onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
-  const rd = new FileReader();
-  rd.onload = () => {
-    try {
-      const arr = JSON.parse(String(rd.result));
-      if (!Array.isArray(arr)) throw new Error('invalid format');
-      if (!confirm(`${arr.length} entries will be restored and the current raw material data will be replaced. Continue?`)) return;
-      data = arr; saveRaw(); refreshAll(); alert('Restored.');
-    } catch(err) { alert('Restore failed: ' + err.message); }
-  };
-  rd.readAsText(f);
-};
-$('#clearAll').onclick = () => {
-  if (!confirm('All raw material data will be deleted. Are you sure?')) return;
-  data = []; saveRaw(); refreshAll();
-};
 
 // Summary rows from the sheet (468-470). Always present in the portal.
 const SUMMARY_ROWS = [
@@ -998,6 +983,12 @@ async function uploadTripsCSV(f){
   } catch(err) { tMsg('Could not upload: ' + err.message); }
 }
 
+$('#rawLoadBtn').onclick = () => {
+  localStorage.setItem('gkbio_raw_sheet', $('#rawSheetInput').value.trim());
+  localStorage.setItem('gkbio_raw_tab', $('#rawTabInput').value.trim());
+  localStorage.setItem('gkbio_raw_url', $('#rawScriptInput').value.trim());
+  loadRawFromServer();
+};
 $('#tScriptUrl').onchange = e => localStorage.setItem('gkbio_script_url', e.target.value.trim());
 
 /* ================= refresh and start ================= */
@@ -1009,7 +1000,7 @@ function refreshAll(){
 }
 
 async function autoLoad(){
-  if (rawUrl()) { refreshAll(); return; }
+  refreshAll(); return; // raw material now comes from the Google Sheet, not the CSV
   const FLAG = 'gkbio_raw_csv_loaded_v1';
   let flag = null;
   try { flag = localStorage.getItem(FLAG); } catch(e) {}
@@ -1040,7 +1031,10 @@ applyRole();
 refreshAll();
 autoLoad();
 if (scriptUrl()) loadFromServer();
-if (rawUrl()) loadRawFromServer();
+$('#rawSheetInput').value = localStorage.getItem('gkbio_raw_sheet') || DEFAULT_RAW_SHEET_ID;
+$('#rawTabInput').value = rawTab();
+$('#rawScriptInput').value = rawUrl();
+loadRawFromServer();
 </script>
 </body>
 </html>
