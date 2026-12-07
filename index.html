@@ -311,8 +311,11 @@ function gvizGet(sheetId, tab){
 }
 // Finds the header row (NAME and WEIGHT columns) and maps the rows to entries. Row = sheet row number.
 function parseRawRows(rows){
-  const hi = rows.findIndex(r => r.some(c => norm(c) === 'NAME') && r.some(c => norm(c).startsWith('WEIGHT')));
-  if (hi < 0) return { ok:false, msg:'header row not found (NAME and WEIGHT columns needed)' };
+  const hi = rows.findIndex(r => r.some(c => norm(c).includes('NAME')) && r.some(c => norm(c).includes('WEIGHT')));
+  if (hi < 0) {
+    const sample = rows.filter(r => r.some(c => String(c).trim() !== '')).slice(0, 3).map(r => r.filter(c => String(c).trim() !== '').slice(0, 4).join(' | ')).join(' // ');
+    return { ok:false, msg:`header row not found. Rows received: ${rows.length}. First rows: ${sample || '(empty)'}` };
+  }
   const head = rows[hi].map(cleanHead);
   const col = {
     rst: head.findIndex(h => h.startsWith('RST')), date: head.findIndex(h => h === 'DATE'),
@@ -354,6 +357,7 @@ async function loadRawFromServer(){
     const resp = await gvizGet(rawSheetId(), rawTab());
     if (resp.status === 'error' || !resp.table) throw new Error((resp.errors && resp.errors[0] && resp.errors[0].detailed_message) || 'sheet not accessible');
     const rows = (resp.table.rows || []).map(r => (r.c || []).map(cellText));
+    if (!rows.length) throw new Error('the sheet returned no rows (check the tab name:  + rawTab() + )');
     const parsed = parseRawRows(rows);
     if (!parsed.ok) throw new Error(parsed.msg);
     data = parsed.list;
