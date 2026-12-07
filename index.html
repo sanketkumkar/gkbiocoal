@@ -289,7 +289,7 @@ let data = [];
 let editId = null;
 let charts = {};
 // Paste the Raw Material Apps Script web app URL (ends with /exec) here once. Leave '' to use the CSV upload only.
-const DEFAULT_RAW_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmrg_z0mSuGlssS6jDL92T5jhfAmI6RT9ou0r25lQjj3coSxHFfWWarf70V4oieqcn/exec';
+const DEFAULT_RAW_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzMm4aNV63VQMgeG_Ws2cFPTKA__ONJzqUpfRgOhzUefq7PlMWDnh0Pf5hxLqsQEz2q/exec';
 // ---- Raw material: read from the Google Sheet (same idea as transport: Sheet ID) ----
 const DEFAULT_RAW_SHEET_ID = '1Hdpce5qfYwjVuyq4mWcnZoZTYpZjvIxGOd-GrJBue7s';
 function rawSheetId(){ return (localStorage.getItem('gkbio_raw_sheet') || '').trim() || DEFAULT_RAW_SHEET_ID; }
