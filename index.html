@@ -354,13 +354,24 @@ async function loadRawFromServer(){
   const msg = m => { const el = document.getElementById('rawMsg'); if (el) el.textContent = m; };
   msg('Loading raw material from the Google Sheet...');
   try {
-    const resp = await gvizGet(rawSheetId(), rawTab());
-    if (resp.status === 'error' || !resp.table) throw new Error((resp.errors && resp.errors[0] && resp.errors[0].detailed_message) || 'sheet not accessible');
-    const rows = (resp.table.rows || []).map(r => (r.c || []).map(cellText));
-    if (!rows.length) throw new Error('the sheet returned no rows (check the tab name:  + rawTab() + )');
-    const parsed = parseRawRows(rows);
-    if (!parsed.ok) throw new Error(parsed.msg);
-    data = parsed.list;
+    if (rawUrl()) {
+      // Preferred: the Raw Material Apps Script (same route that works for transport)
+      const res = await jsonpGet(rawUrl());
+      if (!res.ok) throw new Error(res.error || 'script error');
+      data = res.rows.map(x => ({
+        id: 'r' + x.row, row: x.row, rst: String(x.rst || '').trim(), date: parseDate(x.date),
+        name: norm(x.name) || NO_NAME, weight: num(x.weight), rate: num(x.rate),
+        payDate: parseDate(x.payDate), payment: num(x.payment), mode: x.mode || '', remark: x.remark || ''
+      })).filter(t => t.weight > 0);
+    } else {
+      // Fallback: read the sheet directly
+      const resp = await gvizGet(rawSheetId(), rawTab());
+      if (resp.status === 'error' || !resp.table) throw new Error((resp.errors && resp.errors[0] && resp.errors[0].detailed_message) || 'sheet not accessible');
+      const rows = (resp.table.rows || []).map(r => (r.c || []).map(cellText));
+      const parsed = parseRawRows(rows);
+      if (!parsed.ok) throw new Error(parsed.msg);
+      data = parsed.list;
+    }
     saveRaw(); refreshAll();
     msg(`${data.length} raw material entries loaded from the Google Sheet.`);
   } catch(err) {
