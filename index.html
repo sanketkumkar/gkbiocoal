@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G.K Bio Coal - Raw Material Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+body{font-family:system-ui,Arial,sans-serif;margin:0;color:#222;min-height:100vh;perspective:1400px;background:radial-gradient(circle at 15% 0%,#dff0ea 0%,#f4f6f8 55%,#e9edf0 100%)}
+header{background:linear-gradient(135deg,#2f7a5f 0%,#1a3d2f 100%);color:#fff;padding:14px 20px;box-shadow:0 10px 24px rgba(0,0,0,.28);position:relative;z-index:2}
+header h1{margin:0;font-size:20px;text-shadow:0 3px 6px rgba(0,0,0,.35)}
+header small{opacity:.85}
+nav{display:flex;gap:10px;padding:12px 20px;background:linear-gradient(#ffffff,#eef3f1);box-shadow:0 6px 14px rgba(0,0,0,.12);flex-wrap:wrap;position:relative;z-index:2}
+nav button{padding:8px 14px;border:1px solid #1f4e3d;background:#fff;color:#1f4e3d;border-radius:8px;cursor:pointer;box-shadow:0 4px 0 #15392b,0 7px 12px rgba(0,0,0,.22);transition:transform .15s ease,box-shadow .15s ease}
+nav button:hover{transform:translateY(-2px);box-shadow:0 6px 0 #15392b,0 11px 16px rgba(0,0,0,.25)}
+nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #15392b}
+nav button.active{background:linear-gradient(135deg,#2f7a5f,#1a3d2f);color:#fff;border-color:#1a3d2f}
+main{padding:20px}
+.section{display:none}
+.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.card{background:linear-gradient(145deg,#ffffff 0%,#eef3f1 100%);padding:14px;border-radius:14px;box-shadow:0 2px 0 #d3ddd9,0 12px 22px -6px rgba(0,0,0,.22);transform:translateZ(18px);transform-style:preserve-3d;transition:transform .2s ease;will-change:transform}
+.card h4{margin:0 0 6px;font-size:11px;color:#667;font-weight:normal;text-transform:uppercase;letter-spacing:.4px}
+.card .v{font-size:20px;font-weight:bold;text-shadow:0 2px 0 rgba(0,0,0,.07)}
+.box{background:linear-gradient(145deg,#ffffff 0%,#eef3f1 100%);padding:16px;border-radius:14px;margin-bottom:20px;box-shadow:0 2px 0 #d3ddd9,0 12px 22px -6px rgba(0,0,0,.22);transition:box-shadow .25s ease}
+.box:hover{box-shadow:0 2px 0 #d3ddd9,0 18px 28px -8px rgba(0,0,0,.28)}
+.box h3{margin-top:0}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px;border-radius:10px;overflow:hidden}
+th,td{padding:7px 8px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+th{background:#eef2f1;position:sticky;top:0;box-shadow:inset 0 -2px 0 #c3d2cc}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+label{font-size:12px;color:#555;display:flex;flex-direction:column;gap:4px}
+input,select,textarea{padding:7px;border:1px solid #bbb;border-radius:7px;font-size:14px;background:#fff;box-shadow:inset 0 2px 5px rgba(0,0,0,.09)}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px #9fd3bd,inset 0 2px 5px rgba(0,0,0,.09)}
+textarea{width:100%;box-sizing:border-box;min-height:90px}
+.btn{padding:8px 14px;background:#1f4e3d;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:14px;box-shadow:0 4px 0 #0f2a20,0 8px 12px rgba(0,0,0,.25);transition:transform .12s ease,box-shadow .12s ease;display:inline-block}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0f2a20}
+.btn.red{background:#a33;box-shadow:0 4px 0 #5e1717,0 8px 12px rgba(0,0,0,.25)}
+.btn.gray{background:#666;box-shadow:0 4px 0 #3a3a3a,0 8px 12px rgba(0,0,0,.25)}
+.btn.small{padding:3px 8px;font-size:12px}
+.muted{color:#6b7a75;font-size:13px}
+.warn{color:#a24f00;font-weight:bold}
+.scroll{overflow:auto;max-height:480px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.hidden{display:none}
+.row-actions button{margin-right:4px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>G.K Bio Coal - Raw Material Portal</h1>
+  <small>Chandas, Washim | FY 2026-27</small>
+</header>
+
+<nav>
+  <button data-tab="dash" class="active">Dashboard</button>
+  <button data-tab="entries">Entries</button>
+  <button data-tab="analysis">Analysis &amp; Forecast</button>
+  <button data-tab="transport">Transport Tracker</button>
+  <button data-tab="data">Import / Export</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="dash" class="section active">
+  <div class="box">
+    <div class="actions">
+      <label>From <input type="date" id="fromDate"></label>
+      <label>To <input type="date" id="toDate"></label>
+      <button class="btn gray small" id="clearRange">Clear range</button>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="two">
+    <div class="box"><h3>Monthly weight (KG)</h3><canvas id="monthChart"></canvas></div>
+    <div class="box"><h3>Seller-wise share</h3><canvas id="sellerChart"></canvas></div>
+  </div>
+  <div class="box">
+    <h3>Seller-wise summary</h3>
+    <div class="scroll"><table id="sellerTable"></table></div>
+  </div>
+  <div class="box">
+    <h3>Duplicate RST check</h3>
+    <div id="dupes" class="muted"></div>
+  </div>
+</section>
+
+<!-- ENTRIES -->
+<section id="entries" class="section">
+  <div class="box">
+    <h3 id="formTitle">New entry</h3>
+    <form id="entryForm">
+      <div class="grid">
+        <label>RST NO. (optional)<input name="rst"></label>
+        <label>DATE<input type="date" name="date" required></label>
+        <label>NAME (seller, optional)<input name="name" style="text-transform:uppercase"></label>
+        <label>WEIGHT (KG)<input type="number" name="weight" min="0" step="1" required></label>
+        <label>RATE (per KG)<input type="number" name="rate" min="0" step="0.01"></label>
+        <label>PAYMENT DATE<input type="date" name="payDate"></label>
+        <label>PAYMENT (Rs)<input type="number" name="payment" min="0" step="1"></label>
+        <label>MODE<select name="mode"><option value=""></option><option>Cash</option><option>Bank / UPI</option><option>Cheque</option></select></label>
+        <label>REMARK<input name="remark"></label>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit" id="saveBtn">Save entry</button>
+        <button class="btn gray hidden" type="button" id="cancelEdit">Cancel</button>
+        <span class="muted" id="formMsg"></span>
+      </div>
+    </form>
+  </div>
+
+  <div class="box">
+    <div class="actions">
+      <input id="search" placeholder="Search name / RST / remark">
+      <select id="sellerFilter"><option value="">All sellers</option></select>
+      <span class="muted" id="countInfo"></span>
+    </div>
+    <div class="scroll" style="margin-top:10px"><table id="entryTable"></table></div>
+  </div>
+</section>
+
+<!-- ANALYSIS -->
+<section id="analysis" class="section">
+  <div class="box">
+    <h3>Forecast</h3>
+    <div class="actions">
+      <label>Months ahead <input type="number" id="fcMonths" value="5" min="1" max="24" style="width:90px"></label>
+      <button class="btn" id="fcBtn">Calculate</button>
+    </div>
+    <div id="fcOut" style="margin-top:12px"></div>
+    <p class="muted">Based on the average daily weight from past data (calendar days x 30.4 days per month). Actual intake depends on season, rate and market.</p>
+  </div>
+  <div class="box">
+    <h3>Rate and payment</h3>
+    <div id="rateOut"></div>
+  </div>
+  <div class="box">
+    <h3>Month-wise detail</h3>
+    <div class="scroll"><table id="monthTable"></table></div>
+  </div>
+</section>
+
+<!-- TRANSPORT TRACKER -->
+<section id="transport" class="section">
+  <div class="box">
+    <h3>Data source</h3>
+    <p class="muted">Transport data is read from a Google Sheet. The sheet must be shared as <b>"Anyone with the link: Viewer"</b>. Or upload the CSV of the sheet below.</p>
+    <div class="grid">
+      <label>Google Sheet ID<input id="tSheetId" placeholder="Sheet ID from the link"></label>
+      <label>Tab name (optional)<input id="tTab" placeholder="e.g. Transport"></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="tLoadSheet">Load from Google Sheet</button>
+      <label class="btn gray" style="cursor:pointer">Upload CSV<input type="file" id="tCsvFile" accept=".csv" class="hidden"></label>
+      <button class="btn gray" id="tClear">Clear transport data</button>
+      <span class="muted" id="tMsg"></span>
+    </div>
+    <p class="muted" id="tSource"></p>
+  </div>
+
+  <div class="cards" id="transCards"></div>
+
+  <div class="two">
+    <div class="box"><h3>Vehicle-wise TON</h3><canvas id="transChart"></canvas></div>
+    <div class="box"><h3>Company / Party-wise</h3><table id="statusTable"></table></div>
+  </div>
+
+  <div class="box">
+    <h3>Vehicle-wise summary</h3>
+    <div class="scroll"><table id="vehTable"></table></div>
+  </div>
+
+  <div class="box">
+    <div class="actions">
+      <input id="tSearch" placeholder="Search vehicle / driver / seller / RST">
+      <select id="tVehFilter"><option value="">All vehicles</option></select>
+    </div>
+    <div class="scroll" style="margin-top:10px"><table id="transTable"></table></div>
+  </div>
+</section>
+
+<!-- IMPORT / EXPORT -->
+<section id="data" class="section">
+  <div class="box">
+    <h3>Import raw material (CSV from Google Sheet)</h3>
+    <p class="muted">Download the <b>Raw Material</b> tab as CSV (File &gt; Download &gt; CSV) and upload it here. Duplicate entries (same RST + date + name + weight) are skipped.</p>
+    <input type="file" id="csvFile" accept=".csv">
+    <p class="muted">Or paste CSV text here:</p>
+    <textarea id="csvText" placeholder="NO.,RST NO.,DATE,NAME,WEIGHT (KG),..."></textarea>
+    <div class="actions">
+      <button class="btn" id="importBtn">Import</button>
+      <span id="importMsg" class="muted"></span>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Backup and export</h3>
+    <div class="actions">
+      <button class="btn" id="exportCsv">Download CSV</button>
+      <button class="btn" id="exportJson">Download backup (JSON)</button>
+      <label class="btn gray" style="cursor:pointer">Restore JSON<input type="file" id="jsonFile" accept=".json" class="hidden"></label>
+      <button class="btn red" id="clearAll">Delete all raw material data</button>
+    </div>
+    <p class="muted">Data is saved in this browser. To use it on another computer, download a JSON backup first. Clearing browser cache may remove the data.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ================= helpers ================= */
+const KEY = 'gkbio_raw_v1';
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('en-IN');
+const ton = n => (n/1000).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num = v => { const x = parseFloat(String(v ?? '').replace(/,/g,'').trim()); return isNaN(x) ? 0 : x; };
+const norm = s => String(s ?? '').trim().toUpperCase().replace(/\s+/g,' ');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const NO_NAME = '(NO NAME)';
+
+function parseDate(s){
+  s = String(s || '').trim();
+  let m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2}|\d{4})$/);
+  if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return s;
+  const MON = {jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+  m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[A-Za-z]*\.?[-\s,]+(\d{4})$/);
+  if (m && MON[m[2].toLowerCase()]) return `${m[3]}-${MON[m[2].toLowerCase()]}-${m[1].padStart(2,'0')}`;
+  const d = new Date(s);
+  if (s && !isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return '';
+}
+function showDate(iso){ if(!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}-${m}-${y}`; }
+
+function parseCSV(text){
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i=0;i<text.length;i++){
+    const c = text[i];
+    if (q){
+      if (c === '"' && text[i+1] === '"'){ cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += c;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+const cleanHead = h => h.replace(/\(.*?\)/g,'').trim().toUpperCase();
+function esc(v){ v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+}
+
+/* ================= RAW MATERIAL ================= */
+let data = [];
+let editId = null;
+let charts = {};
+function loadRaw(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ return []; } }
+function saveRaw(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){ alert('Could not save: ' + e.message); } }
+data = loadRaw();
+
+function filtered(){
+  const from = $('#fromDate').value, to = $('#toDate').value;
+  return data.filter(r => (!from || r.date >= from) && (!to || r.date <= to));
+}
+function sorted(list){ return [...list].sort((a,b) => (a.date||'').localeCompare(b.date||'') || (num(a.rst) - num(b.rst))); }
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.tab).classList.add('active');
+  refreshAll();
+});
+
+const form = $('#entryForm');
+form.onsubmit = e => {
+  e.preventDefault();
+  const f = form.elements;
+  const rec = {
+    rst: f.rst.value.trim(), date: f.date.value,
+    name: norm(f.name.value) || NO_NAME,
+    weight: num(f.weight.value), rate: num(f.rate.value),
+    payDate: f.payDate.value, payment: num(f.payment.value),
+    mode: f.mode.value, remark: f.remark.value.trim()
+  };
+  if (!rec.date || rec.weight <= 0) { $('#formMsg').textContent = 'Date and weight are required.'; return; }
+  if (editId) {
+    const i = data.findIndex(r => r.id === editId);
+    if (i >= 0) data[i] = { ...data[i], ...rec };
+  } else {
+    data.push({ id: uid(), ...rec });
+  }
+  saveRaw(); resetForm();
+  $('#formMsg').textContent = 'Saved.';
+  refreshAll();
+};
+function resetForm(){
+  form.reset(); editId = null;
+  $('#formTitle').textContent = 'New entry';
+  $('#saveBtn').textContent = 'Save entry';
+  $('#cancelEdit').classList.add('hidden');
+}
+$('#cancelEdit').onclick = () => { resetForm(); $('#formMsg').textContent = ''; };
+
+function editEntry(eid){
+  const r = data.find(x => x.id === eid); if (!r) return;
+  editId = eid;
+  const f = form.elements;
+  f.rst.value = r.rst; f.date.value = r.date; f.name.value = r.name === NO_NAME ? '' : r.name;
+  f.weight.value = r.weight; f.rate.value = r.rate || ''; f.payDate.value = r.payDate || '';
+  f.payment.value = r.payment || ''; f.mode.value = r.mode || ''; f.remark.value = r.remark || '';
+  $('#formTitle').textContent = 'Edit entry';
+  $('#saveBtn').textContent = 'Update';
+  $('#cancelEdit').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function deleteEntry(eid){
+  if (!confirm('Delete this entry?')) return;
+  data = data.filter(x => x.id !== eid);
+  saveRaw(); refreshAll();
+}
+
+function renderEntries(){
+  const q = $('#search').value.trim().toLowerCase();
+  const s = $('#sellerFilter').value;
+  const list = sorted(data).filter(r =>
+    (!s || r.name === s) &&
+    (!q || (r.name + ' ' + r.rst + ' ' + r.remark).toLowerCase().includes(q)));
+  const sellers = [...new Set(data.map(r => r.name))].sort();
+  const sel = $('#sellerFilter'); const cur = sel.value;
+  sel.innerHTML = '<option value="">All sellers</option>' + sellers.map(x => `<option ${x===cur?'selected':''}>${x}</option>`).join('');
+  const kgSum = list.reduce((a,r)=>a+r.weight,0);
+  $('#countInfo').textContent = `${list.length} entries | ${fmt(kgSum)} KG (${ton(kgSum)} TON)`;
+  const rows = list.map((r,i) => `
+    <tr>
+      <td>${i+1}</td><td>${r.rst}</td><td>${showDate(r.date)}</td><td>${r.name}</td>
+      <td style="text-align:right">${fmt(r.weight)}</td>
+      <td style="text-align:right">${r.rate ? r.rate : ''}</td>
+      <td style="text-align:right">${r.rate ? fmt(r.weight*r.rate) : ''}</td>
+      <td>${showDate(r.payDate)}</td><td style="text-align:right">${r.payment ? fmt(r.payment) : ''}</td>
+      <td>${r.mode||''}</td><td>${r.remark||''}</td>
+      <td class="row-actions"><button class="btn small" onclick="editEntry('${r.id}')">Edit</button><button class="btn small red" onclick="deleteEntry('${r.id}')">Delete</button></td>
+    </tr>`).join('');
+  $('#entryTable').innerHTML = `<thead><tr><th>#</th><th>RST</th><th>Date</th><th>Name</th><th>KG</th><th>Rate</th><th>Amount</th><th>Pay date</th><th>Payment</th><th>Mode</th><th>Remark</th><th></th></tr></thead><tbody>${rows}</tbody>`;
+}
+$('#search').oninput = renderEntries;
+$('#sellerFilter').onchange = renderEntries;
+
+function destroy(k){ if (charts[k]) { charts[k].destroy(); delete charts[k]; } }
+function findDupes(){
+  const m = {};
+  data.forEach(r => { if (!r.rst || r.rst === '-') return; (m[r.rst] = m[r.rst] || []).push(r); });
+  return Object.entries(m).filter(([k,v]) => v.length > 1)
+    .map(([k,v]) => ({ rst:k, count:v.length, names:[...new Set(v.map(r=>r.name))].join(', ') }));
+}
+function monthly(list){
+  const m = {};
+  list.forEach(r => {
+    const k = (r.date || '').slice(0,7) || 'No date';
+    m[k] = m[k] || { key:k, kg:0, n:0, amt:0, paid:0 };
+    m[k].kg += r.weight; m[k].n++; m[k].amt += r.rate ? r.weight*r.rate : 0; m[k].paid += r.payment || 0;
+  });
+  return Object.values(m).sort((a,b)=>a.key.localeCompare(b.key));
+}
+
+function renderDash(){
+  const list = filtered();
+  const total = list.reduce((a,r)=>a+r.weight,0);
+  const days = new Set(list.map(r=>r.date)).size;
+  const sellers = new Set(list.map(r=>r.name)).size;
+  const dupCount = findDupes().length;
+  $('#cards').innerHTML = [
+    ['Total weight (KG)', fmt(total)],
+    ['Total weight (TON)', ton(total)],
+    ['Entries', list.length],
+    ['Active days', days],
+    ['Avg per active day (KG)', days ? fmt(total/days) : 0],
+    ['Avg per active day (TON)', days ? ton(total/days) : 0],
+    ['Avg per entry (KG)', list.length ? fmt(total/list.length) : 0],
+    ['Sellers', sellers],
+    ['Duplicate RST', dupCount]
+  ].map(([t,v]) => `<div class="card"><h4>${t}</h4><div class="v">${v}</div></div>`).join('');
+
+  const by = {};
+  list.forEach(r => { by[r.name] = by[r.name] || { n:0, kg:0 }; by[r.name].n++; by[r.name].kg += r.weight; });
+  const arr = Object.entries(by).sort((a,b)=>b[1].kg-a[1].kg);
+  $('#sellerTable').innerHTML = `<thead><tr><th>Seller</th><th>Entries</th><th>Total KG</th><th>Total TON</th><th>Share %</th><th>Avg per entry</th></tr></thead><tbody>` +
+    arr.map(([n,v]) => `<tr><td>${n}</td><td>${v.n}</td><td style="text-align:right">${fmt(v.kg)}</td><td style="text-align:right">${ton(v.kg)}</td><td style="text-align:right">${total?(v.kg/total*100).toFixed(1):0}</td><td style="text-align:right">${fmt(v.kg/v.n)}</td></tr>`).join('') + '</tbody>';
+
+  const months = monthly(list);
+  destroy('month'); destroy('seller');
+  if (window.Chart) {
+    charts.month = new Chart($('#monthChart'), { type:'bar',
+      data:{ labels: months.map(m=>m.key), datasets:[{ label:'KG', data: months.map(m=>m.kg), backgroundColor:'#2f7a5f' }] },
+      options:{ plugins:{legend:{display:false}} } });
+    charts.seller = new Chart($('#sellerChart'), { type:'doughnut',
+      data:{ labels: arr.map(a=>a[0]), datasets:[{ data: arr.map(a=>a[1].kg) }] } });
+  }
+
+  const d = findDupes();
+  $('#dupes').innerHTML = d.length
+    ? '<span class="warn">These RST numbers appear in more than one entry:</span><br>' + d.map(x => `RST ${x.rst}: ${x.count} entries (${x.names})`).join('<br>')
+    : 'No duplicate RST numbers found.';
+}
+$('#fromDate').onchange = refreshAll;
+$('#toDate').onchange = refreshAll;
+$('#clearRange').onclick = () => { $('#fromDate').value=''; $('#toDate').value=''; refreshAll(); };
+
+function renderAnalysis(){
+  const list = filtered();
+  const m = monthly(list);
+  $('#monthTable').innerHTML = `<thead><tr><th>Month</th><th>Entries</th><th>Total KG</th><th>Total TON</th><th>Avg per entry</th><th>Amount (Rs)</th><th>Payment (Rs)</th></tr></thead><tbody>` +
+    m.map(x => `<tr><td>${x.key}</td><td>${x.n}</td><td style="text-align:right">${fmt(x.kg)}</td><td style="text-align:right">${ton(x.kg)}</td><td style="text-align:right">${fmt(x.kg/x.n)}</td><td style="text-align:right">${x.amt?fmt(x.amt):''}</td><td style="text-align:right">${x.paid?fmt(x.paid):''}</td></tr>`).join('') + '</tbody>';
+  renderRate(list);
+  runForecast();
+}
+function renderRate(list){
+  const rated = list.filter(r => r.rate > 0);
+  const kgRated = rated.reduce((a,r)=>a+r.weight,0);
+  const amt = rated.reduce((a,r)=>a+r.weight*r.rate,0);
+  const paid = list.reduce((a,r)=>a+(r.payment||0),0);
+  const wavg = kgRated ? amt/kgRated : 0;
+  $('#rateOut').innerHTML = `
+    <div class="cards" style="margin:0">
+      <div class="card"><h4>Entries with rate</h4><div class="v">${rated.length} / ${list.length}</div></div>
+      <div class="card"><h4>Weighted avg rate (Rs/KG)</h4><div class="v">${wavg ? wavg.toFixed(2) : '-'}</div></div>
+      <div class="card"><h4>Total amount (Rs)</h4><div class="v">${fmt(amt)}</div></div>
+      <div class="card"><h4>Total payment (Rs)</h4><div class="v">${fmt(paid)}</div></div>
+      <div class="card"><h4>Balance (Rs)</h4><div class="v">${fmt(amt - paid)}</div></div>
+    </div>
+    <p class="muted">Balance = amount of entries with a rate minus total payment. If payments are recorded only for some entries, this figure may be inaccurate.</p>`;
+}
+function runForecast(){
+  const list = filtered();
+  const n = Math.max(1, parseInt($('#fcMonths').value) || 5);
+  const dates = list.map(r=>r.date).filter(Boolean).sort();
+  if (!dates.length) { $('#fcOut').textContent = 'No dated entries in this range.'; return; }
+  const start = new Date(dates[0]), end = new Date(dates[dates.length-1]);
+  const calDays = Math.round((end - start)/86400000) + 1;
+  const total = list.reduce((a,r)=>a+r.weight,0);
+  const daily = total / calDays;
+  const monthKg = daily * 30.4;
+  const est = monthKg * n;
+  $('#fcOut').innerHTML = `
+    <div class="cards" style="margin:0">
+      <div class="card"><h4>Calendar days (first to last entry)</h4><div class="v">${calDays}</div></div>
+      <div class="card"><h4>Avg daily (KG)</h4><div class="v">${fmt(daily)}</div></div>
+      <div class="card"><h4>Avg per month (TON)</h4><div class="v">${ton(monthKg)}</div></div>
+      <div class="card"><h4>Next ${n} months (estimate TON)</h4><div class="v">${ton(est)}</div></div>
+    </div>
+    <p class="muted">Range: ${ton(est*0.9)} to ${ton(est*1.1)} TON (+/- 10%).</p>`;
+}
+$('#fcBtn').onclick = runForecast;
+$('#fcMonths').oninput = runForecast;
+
+/* ---------- raw material CSV import / export ---------- */
+function importRawCSV(text){
+  const rows = parseCSV(text.replace(/^\uFEFF/, ''));
+  const hi = rows.findIndex(r => r.some(c => norm(c) === 'NAME') && r.some(c => norm(c).startsWith('WEIGHT')));
+  if (hi < 0) return { added:0, skipped:0, msg:'Header row not found (NAME and WEIGHT columns needed). Check that you chose the correct CSV.' };
+  const head = rows[hi].map(cleanHead);
+  const col = {
+    rst: head.findIndex(h => h.startsWith('RST')),
+    date: head.findIndex(h => h === 'DATE'),
+    name: head.findIndex(h => h === 'NAME'),
+    weight: head.findIndex(h => h.startsWith('WEIGHT')),
+    rate: head.findIndex(h => h.startsWith('RATE')),
+    payDate: head.findIndex(h => h === 'PAYMENT DATE'),
+    payment: head.findIndex(h => h === 'PAYMENT'),
+    mode: head.findIndex(h => h === 'MODE'),
+    remark: head.findIndex(h => h === 'REMARK')
+  };
+  if (col.date < 0 || col.weight < 0) return { added:0, skipped:0, msg:'DATE or WEIGHT column not found in the header.' };
+  const get = (r,k) => (col[k] >= 0 ? (r[col[k]] || '') : '').trim();
+  const existing = new Set(data.map(r => `${r.rst}|${r.date}|${r.name}|${r.weight}`));
+  let added = 0, skipped = 0;
+  rows.slice(hi + 1).forEach(r => {
+    const name = norm(get(r,'name')) || NO_NAME;
+    const date = parseDate(get(r,'date'));
+    const weight = num(get(r,'weight'));
+    if (weight <= 0 || (!date && !/TOTAL/.test(name))) { skipped++; return; }
+    const rec = { rst:get(r,'rst'), date, name, weight, rate:num(get(r,'rate')),
+      payDate: parseDate(get(r,'payDate')), payment: num(get(r,'payment')), mode:get(r,'mode'), remark:get(r,'remark') };
+    const key = `${rec.rst}|${rec.date}|${rec.name}|${rec.weight}`;
+    if (existing.has(key)) { skipped++; return; }
+    existing.add(key);
+    data.push({ id: uid(), ...rec });
+    added++;
+  });
+  saveRaw();
+  return { added, skipped, msg:`${added} entries added, ${skipped} skipped (blank, total, or duplicate).` };
+}
+
+$('#importBtn').onclick = () => {
+  const t = $('#csvText').value;
+  if (!t.trim()) { $('#importMsg').textContent = 'Choose a file or paste CSV first.'; return; }
+  $('#importMsg').textContent = importRawCSV(t).msg;
+  refreshAll();
+};
+$('#csvFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('#importMsg').textContent = 'Reading file...';
+  const rd = new FileReader();
+  rd.onload = () => {
+    const res = importRawCSV(String(rd.result));
+    $('#importMsg').textContent = `"${f.name}": ${res.msg}`;
+    refreshAll(); e.target.value = '';
+  };
+  rd.onerror = () => { $('#importMsg').textContent = 'Could not read the file. Try pasting the CSV.'; };
+  rd.readAsText(f);
+};
+$('#exportCsv').onclick = () => {
+  const head = ['NO','RST NO','DATE','NAME','WEIGHT (KG)','RATE','AMOUNT','PAYMENT DATE','PAYMENT','MODE','REMARK'];
+  const lines = [head.join(',')].concat(sorted(data).map((r,i) => [
+    i+1, r.rst, showDate(r.date), r.name, r.weight, r.rate||'', r.rate ? r.weight*r.rate : '', showDate(r.payDate), r.payment||'', r.mode, r.remark
+  ].map(esc).join(',')));
+  download('raw_material.csv', lines.join('\n'), 'text/csv');
+};
+$('#exportJson').onclick = () => download('gk_bio_coal_backup.json', JSON.stringify(data, null, 2), 'application/json');
+$('#jsonFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const arr = JSON.parse(String(rd.result));
+      if (!Array.isArray(arr)) throw new Error('invalid format');
+      if (!confirm(`${arr.length} entries will be restored and the current raw material data will be replaced. Continue?`)) return;
+      data = arr; saveRaw(); refreshAll(); alert('Restored.');
+    } catch(err) { alert('Restore failed: ' + err.message); }
+  };
+  rd.readAsText(f);
+};
+$('#clearAll').onclick = () => {
+  if (!confirm('All raw material data will be deleted. Are you sure?')) return;
+  data = []; saveRaw(); refreshAll();
+};
+
+// Summary rows from the sheet (468-470). Always present in the portal.
+const SUMMARY_ROWS = [
+  { rst:'-', date:'',           name:'4 NOV TO 18 DEC TOTAL', weight:1002870, rate:0, payDate:'', payment:0, mode:'', remark:'Sheet row 468' },
+  { rst:'-', date:'2026-11-19', name:'TOTAL DAY',             weight:53075,   rate:0, payDate:'', payment:0, mode:'', remark:'Sheet row 469' },
+  { rst:'-', date:'2026-11-20', name:'TOTAL DAY',             weight:53885,   rate:0, payDate:'', payment:0, mode:'', remark:'Sheet row 470' }
+];
+function ensureSummary(){
+  const existing = new Set(data.map(r => `${r.rst}|${r.date}|${r.name}|${r.weight}`));
+  let added = 0;
+  SUMMARY_ROWS.forEach(s => {
+    const key = `${s.rst}|${s.date}|${s.name}|${s.weight}`;
+    if (!existing.has(key)) { data.push({ id: uid(), ...s }); added++; }
+  });
+  if (added) saveRaw();
+}
+
+/* ================= TRANSPORT TRACKER ================= */
+const TSRC_KEY = 'gkbio_transport_src_v1';
+const TDATA_KEY = 'gkbio_transport_data_v1';
+const DEFAULT_SHEET_ID = '1n9eHn030j1RA4boUdbkaoqS3WeGy6cHQhPU2rcZcT-g';
+let trips = [];
+let tSrc = { sheetId: DEFAULT_SHEET_ID, tab: 'Trip Log', label: '' };
+
+function loadTrips(){ try { return JSON.parse(localStorage.getItem(TDATA_KEY) || '[]'); } catch(e){ return []; } }
+function saveTrips(){ try { localStorage.setItem(TDATA_KEY, JSON.stringify(trips)); } catch(e){ alert('Could not save transport data: ' + e.message); } }
+function loadSrc(){ try { return { ...tSrc, ...JSON.parse(localStorage.getItem(TSRC_KEY) || '{}') }; } catch(e){ return tSrc; } }
+function saveSrc(){ try { localStorage.setItem(TSRC_KEY, JSON.stringify(tSrc)); } catch(e){} }
+function tMsg(m){ $('#tMsg').textContent = m; }
+
+// Reads transport rows from CSV text (Trip Log layout). Header row = the row with a vehicle column and a weight column.
+// Note: the sheet header says "(MT)" but the numbers are KG (its Summary total 606,530 is the sum of KG values).
+function parseTransportCSV(text){
+  const rows = parseCSV(text.replace(/^\uFEFF/, ''));
+  const isVeh = c => /^(GADI|VEHICLE)/.test(norm(c));
+  const isWt = c => /^(NET )?WEIGHT/.test(norm(c)) || norm(c) === 'KG';
+  const hi = rows.findIndex(r => r.some(isVeh) && r.some(isWt));
+  if (hi < 0) return { list: [], msg: 'Header not found. The sheet needs a vehicle column (Gadi No. / Vehicle No.) and a Net Weight column.' };
+  const head = rows[hi].map(cleanHead);
+  const find = pred => head.findIndex(pred);
+  const col = {
+    date: find(h => h === 'DATE'),
+    vehicle: find(h => h.startsWith('GADI') || h.startsWith('VEHICLE')),
+    driver: find(h => h.startsWith('DRIVER NAME') || h === 'DRIVER'),
+    seller: find(h => h.startsWith('COMPANY') || h.startsWith('PARTY') || h === 'SELLER'),
+    kg: find(h => h.startsWith('NET WEIGHT')),
+    from: find(h => h.startsWith('LOADING') || h === 'FROM'),
+    to: find(h => h.startsWith('DESTINATION') || h === 'TO'),
+    material: find(h => h === 'MATERIAL'),
+    status: find(h => h.startsWith('TRIP STATUS') || h === 'STATUS'),
+    unloaded: find(h => h.startsWith('UNLOADED')),
+    advance: find(h => h.startsWith('ADVANCE')),
+    remark: find(h => h.startsWith('REMARK'))
+  };
+  if (col.kg < 0) col.kg = find(h => h.startsWith('WEIGHT') || h === 'KG');
+  const get = (r,k) => (col[k] >= 0 ? (r[col[k]] || '') : '').trim();
+  const list = [];
+  rows.slice(hi + 1).forEach(r => {
+    const vehicle = norm(get(r,'vehicle'));
+    const kg = num(get(r,'kg'));
+    if (!vehicle || kg <= 0 || /TOTAL/.test(vehicle)) return;
+    list.push({
+      id: uid(), date: parseDate(get(r,'date')), vehicle,
+      driver: norm(get(r,'driver')), seller: norm(get(r,'seller')), material: get(r,'material'),
+      kg, from: get(r,'from'), to: get(r,'to'),
+      status: get(r,'status') || 'Pending', unloaded: get(r,'unloaded'),
+      advance: num(get(r,'advance')), remark: get(r,'remark')
+    });
+  });
+  return { list, msg: `${list.length} trips loaded.` };
+}
+
+async function loadFromSheet(){
+  const id = $('#tSheetId').value.trim() || DEFAULT_SHEET_ID;
+  const tab = $('#tTab').value.trim();
+  tMsg('Loading from Google Sheet...');
+  const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/gviz/tq?tqx=out:csv` + (tab ? `&sheet=${encodeURIComponent(tab)}` : '');
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    const text = await r.text();
+    if (!r.ok || /^\s*</.test(text)) {
+      tMsg('Could not read the sheet. Set it to "Anyone with the link: Viewer" (or File > Share > Publish to web), check the Sheet ID and tab name, then try again. Or upload the CSV instead.');
+      return;
+    }
+    const res = parseTransportCSV(text);
+    if (!res.list.length) { tMsg(res.msg); return; }
+    trips = res.list; saveTrips();
+    tSrc = { sheetId: id, tab, label: 'Google Sheet' + (tab ? ' (' + tab + ')' : '') }; saveSrc();
+    tMsg(res.msg + ' Loaded from Google Sheet.');
+    refreshAll();
+  } catch(e) {
+    tMsg('Could not reach Google Sheets (' + e.message + '). Check your internet connection or upload the CSV.');
+  }
+}
+$('#tLoadSheet').onclick = loadFromSheet;
+
+$('#tCsvFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const res = parseTransportCSV(String(rd.result));
+    if (!res.list.length) { tMsg(res.msg); e.target.value=''; return; }
+    trips = res.list; saveTrips();
+    tSrc = { sheetId:'', tab:'', label:'CSV file: ' + f.name }; saveSrc();
+    tMsg(res.msg + ' From "' + f.name + '".');
+    e.target.value = '';
+    refreshAll();
+  };
+  rd.readAsText(f);
+};
+$('#tClear').onclick = () => {
+  if (!confirm('Clear all transport data from this browser?')) return;
+  trips = []; saveTrips(); tMsg('Cleared.'); refreshAll();
+};
+$('#tSearch').oninput = renderTransport;
+$('#tVehFilter').onchange = renderTransport;
+
+function isUnloaded(t){ return /^y/i.test(String(t.unloaded || '').trim()); }
+
+function renderTransport(){
+  $('#tSource').textContent = trips.length ? `Source: ${tSrc.label || 'saved data'}` : 'No transport data loaded yet.';
+  const sel = $('#tVehFilter'); const cur = sel.value;
+  const vehicles = [...new Set(trips.map(t => t.vehicle))].sort();
+  sel.innerHTML = '<option value="">All vehicles</option>' + vehicles.map(v => `<option ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
+  const vq = sel.value;
+  const q = $('#tSearch').value.trim().toLowerCase();
+  const list = [...trips].sort((a,b) => (a.date||'').localeCompare(b.date||'')).filter(t =>
+    (!vq || t.vehicle === vq) &&
+    (!q || `${t.vehicle} ${t.driver} ${t.seller} ${t.material} ${t.from} ${t.to} ${t.remark}`.toLowerCase().includes(q)));
+
+  const kg = list.reduce((a,t) => a + t.kg, 0);
+  const adv = list.reduce((a,t) => a + (t.advance || 0), 0);
+  const notUnloaded = list.filter(t => !isUnloaded(t)).length;
+  $('#transCards').innerHTML = [
+    ['Trips', list.length],
+    ['Total net TON', ton(kg)],
+    ['Advance money (Rs)', fmt(adv)],
+    ['Vehicles', new Set(list.map(t => t.vehicle)).size],
+    ['Companies', new Set(list.map(t => t.seller).filter(Boolean)).size],
+    ['Not yet unloaded', notUnloaded]
+  ].map(([t,v]) => `<div class="card"><h4>${t}</h4><div class="v">${v}</div></div>`).join('');
+
+  const by = {};
+  list.forEach(t => {
+    const o = by[t.vehicle] = by[t.vehicle] || { n:0, kg:0, adv:0, last:'' };
+    o.n++; o.kg += t.kg; o.adv += (t.advance || 0);
+    if ((t.date || '') > o.last) o.last = t.date || '';
+  });
+  const va = Object.entries(by).sort((a,b) => b[1].kg - a[1].kg);
+  $('#vehTable').innerHTML =
+    `<thead><tr><th>Vehicle</th><th>Trips</th><th>Total TON</th><th>Avg TON / trip</th><th>Advance (Rs)</th><th>Last trip</th></tr></thead><tbody>` +
+    va.map(([v,o]) => `<tr><td>${v}</td><td>${o.n}</td><td style="text-align:right">${ton(o.kg)}</td><td style="text-align:right">${ton(o.kg/o.n)}</td><td style="text-align:right">${o.adv ? fmt(o.adv) : ''}</td><td>${showDate(o.last)}</td></tr>`).join('') + '</tbody>';
+
+  const co = {};
+  list.forEach(t => { const c = t.seller || '(NO COMPANY)'; co[c] = co[c] || { n:0, kg:0 }; co[c].n++; co[c].kg += t.kg; });
+  $('#statusTable').innerHTML =
+    `<thead><tr><th>Company / Party</th><th>Trips</th><th>Total TON</th></tr></thead><tbody>` +
+    Object.entries(co).sort((a,b) => b[1].kg - a[1].kg).map(([c,o]) => `<tr><td>${c}</td><td>${o.n}</td><td style="text-align:right">${ton(o.kg)}</td></tr>`).join('') + '</tbody>';
+
+  destroy('trans');
+  if (window.Chart && va.length) {
+    charts.trans = new Chart($('#transChart'), {
+      type:'bar',
+      data:{ labels: va.map(x => x[0]), datasets:[{ label:'TON', data: va.map(x => +(x[1].kg/1000).toFixed(2)), backgroundColor:'#2f7a5f' }] },
+      options:{ plugins:{ legend:{ display:false } } }
+    });
+  }
+
+  $('#transTable').innerHTML =
+    `<thead><tr><th>#</th><th>Date</th><th>Vehicle</th><th>Driver</th><th>Company / Party</th><th>Material</th><th>From</th><th>To</th><th>Net KG</th><th>Net TON</th><th>Status</th><th>Unloaded</th><th>Advance (Rs)</th><th>Remark</th></tr></thead><tbody>` +
+    list.map((t,i) => `<tr><td>${i+1}</td><td>${showDate(t.date)}</td><td>${t.vehicle}</td><td>${t.driver||''}</td><td>${t.seller||''}</td><td>${(t.material||'').trim()}</td><td>${t.from||''}</td><td>${t.to||''}</td><td style="text-align:right">${fmt(t.kg)}</td><td style="text-align:right">${ton(t.kg)}</td><td>${t.status||''}</td><td>${t.unloaded||''}</td><td style="text-align:right">${t.advance ? fmt(t.advance) : ''}</td><td>${t.remark||''}</td></tr>`).join('') +
+    '</tbody>';
+}
+
+// 3D tilt on cards with the mouse
+document.addEventListener('mousemove', e => {
+  const c = e.target.closest && e.target.closest('.card');
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  c.style.transform = `rotateX(${(-y*12).toFixed(2)}deg) rotateY(${(x*14).toFixed(2)}deg) translateZ(14px)`;
+});
+document.addEventListener('mouseout', e => {
+  const c = e.target.closest && e.target.closest('.card');
+  if (c && !c.contains(e.relatedTarget)) c.style.transform = '';
+});
+
+/* ================= refresh and start ================= */
+function refreshAll(){
+  renderTransport();
+  renderEntries();
+  renderDash();
+  renderAnalysis();
+}
+
+async function autoLoad(){
+  const FLAG = 'gkbio_raw_csv_loaded_v1';
+  let flag = null;
+  try { flag = localStorage.getItem(FLAG); } catch(e) {}
+  if (!flag) {
+    try {
+      const r = await fetch('raw_material.csv', { cache: 'no-store' });
+      if (r.ok) {
+        const res = importRawCSV(await r.text());
+        console.log('Raw material auto-load:', res.msg);
+        try { localStorage.setItem(FLAG, '1'); } catch(e) {}
+      } else {
+        console.warn('raw_material.csv not found (HTTP ' + r.status + ')');
+      }
+    } catch(e) { console.warn('raw_material.csv could not be loaded:', e.message); }
+  }
+  ensureSummary();
+  refreshAll();
+}
+
+// Transport: restore saved data and source, or read from the default sheet on first open
+tSrc = loadSrc();
+trips = loadTrips();
+$('#tSheetId').value = tSrc.sheetId || DEFAULT_SHEET_ID;
+$('#tTab').value = tSrc.tab || 'Trip Log';
+refreshAll();
+autoLoad();
+</script>
+</body>
+</html>
