@@ -98,6 +98,7 @@ body.user .row-actions{display:none!important}
 
 <!-- ENTRIES -->
 <section id="entries" class="section">
+  <p class="muted" id="rawMsg"></p>
   <div class="box admin-only">
     <h3 id="formTitle">New entry</h3>
     <form id="entryForm">
@@ -317,9 +318,13 @@ function rawPayload(r){
 }
 async function loadRawFromServer(){
   const url = rawUrl();
+  const msg = m => { const el = document.getElementById('rawMsg'); if (el) el.textContent = m; };
+  msg('Loading raw material from the Google Sheet...');
   try {
     const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list', { cache:'no-store' });
-    const res = await r.json();
+    let res;
+    try { res = await r.json(); }
+    catch(e) { throw new Error('the script did not return data. Check that the deployment is "Anyone" access and the URL is the Raw Material script (ends with /exec)'); }
     if (!res.ok) throw new Error(res.error || 'request failed');
     data = res.rows.map(x => ({
       id: 'r' + x.row, row: x.row, rst: String(x.rst || '').trim(), date: parseDate(x.date),
@@ -327,7 +332,11 @@ async function loadRawFromServer(){
       payDate: parseDate(x.payDate), payment: num(x.payment), mode: x.mode || '', remark: x.remark || ''
     })).filter(t => t.weight > 0);
     saveRaw(); refreshAll();
-  } catch(err) { console.warn('Raw material load failed:', err.message); }
+    msg(`${data.length} raw material entries loaded from the Google Sheet.`);
+  } catch(err) {
+    msg('Could not load raw material from the sheet: ' + err.message + '.');
+    console.warn('Raw material load failed:', err.message);
+  }
 }
 
 function loadRaw(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ return []; } }
