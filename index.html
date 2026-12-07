@@ -58,7 +58,7 @@ body.user .row-actions{display:none!important}
 <body>
 <header>
   <h1>G.K Bio Coal - Raw Material Portal</h1>
-  <small>Chandas, Washim | FY 2026-27</small>
+  <small>Chandas, Washim | FY 2026-27 | Build 2026-12-07-b</small>
   <div id="authBar"></div>
 </header>
 
@@ -356,7 +356,7 @@ async function loadRawFromServer(){
   try {
     if (rawUrl()) {
       // Preferred: the Raw Material Apps Script (same route that works for transport)
-      const res = await jsonpGet(rawUrl());
+      const res = (await localJson('raw')) || await jsonpGet(rawUrl());
       if (!res.ok) throw new Error(res.error || 'script error');
       data = res.rows.map(x => ({
         id: 'r' + x.row, row: x.row, rst: String(x.rst || '').trim(), date: parseDate(x.date),
@@ -855,6 +855,15 @@ function jsonpGet(url){
     document.head.appendChild(s);
   });
 }
+// Reads data/<name>.json from this same site (kept up to date by GitHub Actions). Returns null if missing.
+async function localJson(name){
+  try {
+    const r = await fetch('data/' + name + '.json?t=' + Date.now(), { cache:'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.ok ? j : null;
+  } catch(e) { return null; }
+}
 function scriptUrl(){ return ((localStorage.getItem('gkbio_script_url') || '').trim() || DEFAULT_SCRIPT_URL); }
 function isAdmin(){ return sessionStorage.getItem('gkbio_role') === 'admin'; }
 
@@ -897,7 +906,7 @@ async function loadFromServer(){
   const url = scriptUrl();
   tMsg('Loading trips from the sheet...');
   try {
-    const res = await jsonpGet(url);
+    const res = (await localJson('transport')) || await jsonpGet(url);
     if (!res.ok) throw new Error(res.error || 'request failed');
     trips = res.rows.map(x => ({
       id: 'r' + x.row, row: x.row, date: parseDate(x.date), vehicle: norm(x.vehicle), driver: norm(x.driver),
