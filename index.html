@@ -321,10 +321,7 @@ async function loadRawFromServer(){
   const msg = m => { const el = document.getElementById('rawMsg'); if (el) el.textContent = m; };
   msg('Loading raw material from the Google Sheet...');
   try {
-    const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list', { cache:'no-store' });
-    let res;
-    try { res = await r.json(); }
-    catch(e) { throw new Error('the script did not return data. Check that the deployment is "Anyone" access and the URL is the Raw Material script (ends with /exec)'); }
+    const res = await jsonpGet(url);
     if (!res.ok) throw new Error(res.error || 'request failed');
     data = res.rows.map(x => ({
       id: 'r' + x.row, row: x.row, rst: String(x.rst || '').trim(), date: parseDate(x.date),
@@ -845,6 +842,19 @@ document.addEventListener('mouseout', e => {
 /* ================= LOGIN, ROLES AND TRANSPORT EDITING (Apps Script) ================= */
 // Paste your Apps Script web app URL (ends with /exec) here once. Users then need no setup.
 const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8M03qeWi_bqWxkrd7x7E0kmQRcpjF_1T14GYTHNrD0YHvL0U9etRQLc6JsXdGGdyj/exec';
+// Reads data from an Apps Script URL with JSONP (works even when the browser blocks plain fetch)
+function jsonpGet(url){
+  return new Promise((resolve, reject) => {
+    const cb = 'gkcb_' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); reject(new Error('no response from the script (timeout)')); }, 25000);
+    function cleanup(){ clearTimeout(timer); delete window[cb]; s.remove(); }
+    window[cb] = d => { cleanup(); resolve(d); };
+    s.onerror = () => { cleanup(); reject(new Error('the browser blocked the script request')); };
+    s.src = url + (url.includes('?') ? '&' : '?') + 'action=list&callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
 function scriptUrl(){ return ((localStorage.getItem('gkbio_script_url') || '').trim() || DEFAULT_SCRIPT_URL); }
 function isAdmin(){ return sessionStorage.getItem('gkbio_role') === 'admin'; }
 
@@ -887,8 +897,7 @@ async function loadFromServer(){
   const url = scriptUrl();
   tMsg('Loading trips from the sheet...');
   try {
-    const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list', { cache:'no-store' });
-    const res = await r.json();
+    const res = await jsonpGet(url);
     if (!res.ok) throw new Error(res.error || 'request failed');
     trips = res.rows.map(x => ({
       id: 'r' + x.row, row: x.row, date: parseDate(x.date), vehicle: norm(x.vehicle), driver: norm(x.driver),
