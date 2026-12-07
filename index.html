@@ -6,47 +6,52 @@
 <title>G.K Bio Coal - Raw Material Portal</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-body{font-family:system-ui,Arial,sans-serif;margin:0;color:#222;min-height:100vh;perspective:1400px;background:radial-gradient(circle at 15% 0%,#dff0ea 0%,#f4f6f8 55%,#e9edf0 100%)}
-header{background:linear-gradient(135deg,#2f7a5f 0%,#1a3d2f 100%);color:#fff;padding:14px 20px;box-shadow:0 10px 24px rgba(0,0,0,.28);position:relative;z-index:2}
-header h1{margin:0;font-size:20px;text-shadow:0 3px 6px rgba(0,0,0,.35)}
-header small{opacity:.85}
-nav{display:flex;gap:10px;padding:12px 20px;background:linear-gradient(#ffffff,#eef3f1);box-shadow:0 6px 14px rgba(0,0,0,.12);flex-wrap:wrap;position:relative;z-index:2}
-nav button{padding:8px 14px;border:1px solid #1f4e3d;background:#fff;color:#1f4e3d;border-radius:8px;cursor:pointer;box-shadow:0 4px 0 #15392b,0 7px 12px rgba(0,0,0,.22);transition:transform .15s ease,box-shadow .15s ease}
-nav button:hover{transform:translateY(-2px);box-shadow:0 6px 0 #15392b,0 11px 16px rgba(0,0,0,.25)}
-nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #15392b}
-nav button.active{background:linear-gradient(135deg,#2f7a5f,#1a3d2f);color:#fff;border-color:#1a3d2f}
-main{padding:20px}
-.section{display:none}
-.section.active{display:block}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
-.card{background:linear-gradient(145deg,#ffffff 0%,#eef3f1 100%);padding:14px;border-radius:14px;box-shadow:0 2px 0 #d3ddd9,0 12px 22px -6px rgba(0,0,0,.22);transform:translateZ(18px);transform-style:preserve-3d;transition:transform .2s ease;will-change:transform}
-.card h4{margin:0 0 6px;font-size:11px;color:#667;font-weight:normal;text-transform:uppercase;letter-spacing:.4px}
-.card .v{font-size:20px;font-weight:bold;text-shadow:0 2px 0 rgba(0,0,0,.07)}
-.box{background:linear-gradient(145deg,#ffffff 0%,#eef3f1 100%);padding:16px;border-radius:14px;margin-bottom:20px;box-shadow:0 2px 0 #d3ddd9,0 12px 22px -6px rgba(0,0,0,.22);transition:box-shadow .25s ease}
-.box:hover{box-shadow:0 2px 0 #d3ddd9,0 18px 28px -8px rgba(0,0,0,.28)}
-.box h3{margin-top:0}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:14px;border-radius:10px;overflow:hidden}
-th,td{padding:7px 8px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
-th{background:#eef2f1;position:sticky;top:0;box-shadow:inset 0 -2px 0 #c3d2cc}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+:root{--bg:#f4f6f8;--surface:#ffffff;--ink:#1d2a26;--muted:#66736e;--line:#e2e8e5;--brand:#1f4e3d;--brand2:#2f7a5f}
+body{background:radial-gradient(1200px 600px at 0% -10%,#e3f1eb 0%,transparent 60%),var(--bg);color:var(--ink);font-family:Inter,system-ui,'Segoe UI',Arial,sans-serif;perspective:1600px;min-height:100vh;margin:0}
+header{background:#1f4e3d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}
+header small{opacity:.8}
+nav{display:flex;gap:8px;padding:10px 20px;background:#fff;border-bottom:1px solid #ddd;flex-wrap:wrap}
+nav button{padding:9px 16px;border:1px solid var(--brand);background:var(--surface);color:var(--brand);border-radius:10px;cursor:pointer;font-weight:600;box-shadow:0 4px 0 #cfd9d4,0 8px 14px -6px rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s,background .2s}
+nav button:hover{transform:translateY(-2px);box-shadow:0 6px 0 #cfd9d4,0 12px 18px -6px rgba(0,0,0,.25)}
+nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #cfd9d4}
+nav button.active{background:linear-gradient(135deg,#2f7a5f,#1f4e3d);color:#fff;border-color:#1f4e3d;box-shadow:0 4px 0 #0f2a20,0 10px 16px -6px rgba(0,0,0,.35)}
+main{padding:20px;max-width:1400px;margin:0 auto}
+.section{display:none}.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-bottom:24px}
+.card{background:linear-gradient(160deg,#ffffff 0%,#f1f6f4 100%);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:0 2px 0 #d5dfda,0 14px 26px -10px rgba(20,50,40,.35);transform:translateZ(18px);transform-style:preserve-3d;transition:transform .2s ease,box-shadow .25s;will-change:transform}
+.card h4{margin:0 0 8px;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.card .v{font-size:26px;font-weight:700;color:var(--brand)}
+.box{background:linear-gradient(160deg,#ffffff 0%,#f3f7f5 100%);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:24px;box-shadow:0 2px 0 #d5dfda,0 16px 28px -12px rgba(20,50,40,.3);transition:box-shadow .25s}
+.box:hover{box-shadow:0 2px 0 #d5dfda,0 22px 36px -14px rgba(20,50,40,.38)}
+.box h3{margin:0 0 14px;font-size:16px;font-weight:700;color:var(--brand)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;font-size:13.5px;border-radius:12px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 6px 14px -8px rgba(0,0,0,.15)}
+th,td{padding:9px 10px;border-bottom:1px solid #edf1ef;text-align:left;white-space:nowrap}
+th{background:#eef4f1;color:var(--brand);font-weight:700;position:sticky;top:0;font-size:12px;text-transform:uppercase;letter-spacing:.5px;box-shadow:inset 0 -2px 0 #cfdcd6}
+tr:hover td{background:#f5faf8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media(max-width:800px){.two{grid-template-columns:1fr}}
-label{font-size:12px;color:#555;display:flex;flex-direction:column;gap:4px}
-input,select,textarea{padding:7px;border:1px solid #bbb;border-radius:7px;font-size:14px;background:#fff;box-shadow:inset 0 2px 5px rgba(0,0,0,.09)}
-input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px #9fd3bd,inset 0 2px 5px rgba(0,0,0,.09)}
+label{font-size:12px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:6px}
+input,select,textarea{padding:9px 11px;border:1px solid #cbd6d1;border-radius:9px;font-size:14px;background:#fff;color:var(--ink);box-shadow:inset 0 2px 4px rgba(0,0,0,.06);transition:box-shadow .2s,border-color .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(47,122,95,.2),inset 0 2px 4px rgba(0,0,0,.06)}
 textarea{width:100%;box-sizing:border-box;min-height:90px}
-.btn{padding:8px 14px;background:#1f4e3d;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:14px;box-shadow:0 4px 0 #0f2a20,0 8px 12px rgba(0,0,0,.25);transition:transform .12s ease,box-shadow .12s ease;display:inline-block}
+.btn{padding:10px 16px;background:linear-gradient(135deg,#2f7a5f,#1f4e3d);color:#fff;border:0;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;box-shadow:0 5px 0 #0f2a20,0 10px 18px -8px rgba(0,0,0,.45);transition:transform .12s,box-shadow .12s;display:inline-block}
 .btn:hover{transform:translateY(-2px)}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0f2a20}
-.btn.red{background:#a33;box-shadow:0 4px 0 #5e1717,0 8px 12px rgba(0,0,0,.25)}
-.btn.gray{background:#666;box-shadow:0 4px 0 #3a3a3a,0 8px 12px rgba(0,0,0,.25)}
-.btn.small{padding:3px 8px;font-size:12px}
-.muted{color:#6b7a75;font-size:13px}
-.warn{color:#a24f00;font-weight:bold}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0f2a20}
+.btn.red{background:linear-gradient(135deg,#b84444,#8c2a2a);box-shadow:0 5px 0 #5e1717,0 10px 18px -8px rgba(0,0,0,.45)}
+.btn.gray{background:linear-gradient(135deg,#6b7280,#4b5360);box-shadow:0 5px 0 #323841,0 10px 18px -8px rgba(0,0,0,.45)}
+.btn.small{padding:4px 10px;font-size:12px;border-radius:8px}
+.muted{color:var(--muted);font-size:13px}
+.warn{color:#a24f00;font-weight:700}
 .scroll{overflow:auto;max-height:480px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .hidden{display:none}
 .row-actions button{margin-right:4px}
+#authBar{font-size:13px;margin-top:8px}
+#authBar .btn{background:#fff;color:var(--brand);box-shadow:0 3px 0 rgba(0,0,0,.25);padding:4px 12px}
+body.user .admin-only{display:none!important}
+body.user .row-actions{display:none!important}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -54,6 +59,7 @@ textarea{width:100%;box-sizing:border-box;min-height:90px}
 <header>
   <h1>G.K Bio Coal - Raw Material Portal</h1>
   <small>Chandas, Washim | FY 2026-27</small>
+  <div id="authBar"></div>
 </header>
 
 <nav>
@@ -61,7 +67,7 @@ textarea{width:100%;box-sizing:border-box;min-height:90px}
   <button data-tab="entries">Entries</button>
   <button data-tab="analysis">Analysis &amp; Forecast</button>
   <button data-tab="transport">Transport Tracker</button>
-  <button data-tab="data">Import / Export</button>
+  <button data-tab="data" class="admin-only">Import / Export</button>
 </nav>
 
 <main>
@@ -92,7 +98,7 @@ textarea{width:100%;box-sizing:border-box;min-height:90px}
 
 <!-- ENTRIES -->
 <section id="entries" class="section">
-  <div class="box">
+  <div class="box admin-only">
     <h3 id="formTitle">New entry</h3>
     <form id="entryForm">
       <div class="grid">
@@ -147,16 +153,45 @@ textarea{width:100%;box-sizing:border-box;min-height:90px}
 
 <!-- TRANSPORT TRACKER -->
 <section id="transport" class="section">
-  <div class="box">
+  <div class="box admin-only">
+    <h3 id="transFormTitle">New trip</h3>
+    <form id="transForm">
+      <div class="grid">
+        <label>DATE<input type="date" name="date" required></label>
+        <label>VEHICLE NO.<input name="vehicle" required style="text-transform:uppercase" placeholder="MH46F1024"></label>
+        <label>DRIVER NAME<input name="driver"></label>
+        <label>DRIVER MOBILE<input name="mobile"></label>
+        <label>LOADING PLANT (FROM)<input name="from" value="CHANDAS"></label>
+        <label>MATERIAL<input name="material" value="BIOMASS BRIQUETTES"></label>
+        <label>GROSS WEIGHT (KG)<input type="number" name="gross" min="0" step="1"></label>
+        <label>EMPTY / TARE WEIGHT (KG)<input type="number" name="tare" min="0" step="1"></label>
+        <label>NET WEIGHT (KG, auto if blank)<input type="number" name="net" min="0" step="1"></label>
+        <label>DESTINATION (TO)<input name="to"></label>
+        <label>COMPANY / PARTY<input name="company"></label>
+        <label>TRIP STATUS<select name="status"><option>Reached</option><option>In transit</option><option>Loading</option><option>Pending</option></select></label>
+        <label>UNLOADED?<select name="unloaded"><option>No</option><option>Yes</option></select></label>
+        <label>ADVANCE MONEY (Rs)<input type="number" name="advance" min="0" step="1"></label>
+        <label>REMARKS<input name="remark"></label>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit" id="transSave">Save trip</button>
+        <button class="btn gray hidden" type="button" id="transCancel">Cancel</button>
+        <span class="muted" id="transFormMsg"></span>
+      </div>
+    </form>
+  </div>
+
+  <div class="box admin-only">
     <h3>Data source</h3>
     <p class="muted">Transport data is read from a Google Sheet. The sheet must be shared as <b>"Anyone with the link: Viewer"</b>. Or upload the CSV of the sheet below.</p>
     <div class="grid">
       <label>Google Sheet ID<input id="tSheetId" placeholder="Sheet ID from the link"></label>
-      <label>Tab name (optional)<input id="tTab" placeholder="e.g. Transport"></label>
+      <label>Tab name (optional)<input id="tTab" placeholder="e.g. Trip Log"></label>
+      <label>Apps Script URL (needed for admin edits)<input id="tScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
     </div>
     <div class="actions">
       <button class="btn" id="tLoadSheet">Load from Google Sheet</button>
-      <label class="btn gray" style="cursor:pointer">Upload CSV<input type="file" id="tCsvFile" accept=".csv" class="hidden"></label>
+      <label class="btn gray admin-only" style="cursor:pointer">Upload CSV<input type="file" id="tCsvFile" accept=".csv" class="hidden"></label>
       <button class="btn gray" id="tClear">Clear transport data</button>
       <span class="muted" id="tMsg"></span>
     </div>
@@ -619,6 +654,7 @@ function parseTransportCSV(text){
 }
 
 async function loadFromSheet(){
+  if (scriptUrl()) return loadFromServer();
   const id = $('#tSheetId').value.trim() || DEFAULT_SHEET_ID;
   const tab = $('#tTab').value.trim();
   tMsg('Loading from Google Sheet...');
@@ -644,6 +680,8 @@ $('#tLoadSheet').onclick = loadFromSheet;
 
 $('#tCsvFile').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
+  if (!isAdmin()) { tMsg('Only admin can upload trips.'); e.target.value = ''; return; }
+  if (scriptUrl()) { uploadTripsCSV(f); e.target.value = ''; return; }
   const rd = new FileReader();
   rd.onload = () => {
     const res = parseTransportCSV(String(rd.result));
@@ -715,8 +753,8 @@ function renderTransport(){
   }
 
   $('#transTable').innerHTML =
-    `<thead><tr><th>#</th><th>Date</th><th>Vehicle</th><th>Driver</th><th>Company / Party</th><th>Material</th><th>From</th><th>To</th><th>Net KG</th><th>Net TON</th><th>Status</th><th>Unloaded</th><th>Advance (Rs)</th><th>Remark</th></tr></thead><tbody>` +
-    list.map((t,i) => `<tr><td>${i+1}</td><td>${showDate(t.date)}</td><td>${t.vehicle}</td><td>${t.driver||''}</td><td>${t.seller||''}</td><td>${(t.material||'').trim()}</td><td>${t.from||''}</td><td>${t.to||''}</td><td style="text-align:right">${fmt(t.kg)}</td><td style="text-align:right">${ton(t.kg)}</td><td>${t.status||''}</td><td>${t.unloaded||''}</td><td style="text-align:right">${t.advance ? fmt(t.advance) : ''}</td><td>${t.remark||''}</td></tr>`).join('') +
+    `<thead><tr><th>#</th><th>Date</th><th>Vehicle</th><th>Driver</th><th>Company / Party</th><th>Material</th><th>From</th><th>To</th><th>Net KG</th><th>Net TON</th><th>Status</th><th>Unloaded</th><th>Advance (Rs)</th><th>Remark</th><th class="row-actions"></th></tr></thead><tbody>` +
+    list.map((t,i) => `<tr><td>${i+1}</td><td>${showDate(t.date)}</td><td>${t.vehicle}</td><td>${t.driver||''}</td><td>${t.seller||''}</td><td>${(t.material||'').trim()}</td><td>${t.from||''}</td><td>${t.to||''}</td><td style="text-align:right">${fmt(t.kg)}</td><td style="text-align:right">${ton(t.kg)}</td><td>${t.status||''}</td><td>${t.unloaded||''}</td><td style="text-align:right">${t.advance ? fmt(t.advance) : ''}</td><td>${t.remark||''}</td><td class="row-actions">${t.row ? `<button class="btn small" onclick="editTrip(${t.row})">Edit</button> <button class="btn small red" onclick="deleteTrip(${t.row})">Delete</button>` : ''}</td></tr>`).join('') +
     '</tbody>';
 }
 
@@ -733,6 +771,155 @@ document.addEventListener('mouseout', e => {
   const c = e.target.closest && e.target.closest('.card');
   if (c && !c.contains(e.relatedTarget)) c.style.transform = '';
 });
+
+/* ================= LOGIN, ROLES AND TRANSPORT EDITING (Apps Script) ================= */
+// Paste your Apps Script web app URL (ends with /exec) here once. Users then need no setup.
+const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8M03qeWi_bqWxkrd7x7E0kmQRcpjF_1T14GYTHNrD0YHvL0U9etRQLc6JsXdGGdyj/exec';
+function scriptUrl(){ return ((localStorage.getItem('gkbio_script_url') || '').trim() || DEFAULT_SCRIPT_URL); }
+function isAdmin(){ return sessionStorage.getItem('gkbio_role') === 'admin'; }
+
+function applyRole(){
+  document.body.classList.toggle('user', !isAdmin());
+  $('#authBar').innerHTML = isAdmin()
+    ? 'Logged in as <b>Admin</b> &nbsp;<button class="btn small gray" id="logoutBtn">Logout</button>'
+    : 'Viewing as <b>User</b> (read only) &nbsp;<button class="btn small" id="loginBtn">Admin login</button>';
+  const lb = $('#loginBtn'); if (lb) lb.onclick = login;
+  const ob = $('#logoutBtn'); if (ob) ob.onclick = logout;
+  const act = document.querySelector('section.section.active');
+  if (!isAdmin() && act && act.id === 'data') document.querySelector('nav button[data-tab="dash"]').click();
+}
+async function login(){
+  const pw = prompt('Admin password:');
+  if (pw === null) return;
+  if (!scriptUrl()) { alert('Set the Apps Script URL in Transport Tracker > Data source first.'); return; }
+  try {
+    sessionStorage.setItem('gkbio_pw', pw);
+    const res = await serverCall({ action: 'login' });
+    if (res.ok) sessionStorage.setItem('gkbio_role', 'admin');
+    else { sessionStorage.removeItem('gkbio_pw'); alert('Wrong password.'); }
+  } catch(err) { alert('Login failed: ' + err.message); }
+  applyRole(); refreshAll();
+}
+function logout(){
+  sessionStorage.removeItem('gkbio_role'); sessionStorage.removeItem('gkbio_pw');
+  applyRole(); refreshAll();
+}
+
+async function serverCall(payload){
+  const url = scriptUrl();
+  if (!url) throw new Error('Apps Script URL is not set');
+  const body = { ...payload, password: sessionStorage.getItem('gkbio_pw') || '' };
+  const r = await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+async function loadFromServer(){
+  const url = scriptUrl();
+  tMsg('Loading trips from the sheet...');
+  try {
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list', { cache:'no-store' });
+    const res = await r.json();
+    if (!res.ok) throw new Error(res.error || 'request failed');
+    trips = res.rows.map(x => ({
+      id: 'r' + x.row, row: x.row, date: parseDate(x.date), vehicle: norm(x.vehicle), driver: norm(x.driver),
+      mobile: x.mobile, seller: norm(x.company), material: x.material, from: x.from, to: x.to,
+      gross: num(x.gross), tare: num(x.tare), kg: num(x.net), status: x.status || 'Pending',
+      unloaded: x.unloaded, advance: num(x.advance), remark: x.remark
+    })).filter(t => t.kg > 0);
+    saveTrips();
+    tSrc = { sheetId:'', tab:'', label:'Apps Script (live sheet)' }; saveSrc();
+    tMsg(`${trips.length} trips loaded from the sheet.`);
+    refreshAll();
+  } catch(err) {
+    tMsg('Could not load from Apps Script: ' + err.message);
+  }
+}
+
+let editRow = null;
+function resetTransForm(){
+  $('#transForm').reset(); editRow = null;
+  $('#transFormTitle').textContent = 'New trip';
+  $('#transSave').textContent = 'Save trip';
+  $('#transCancel').classList.add('hidden');
+}
+function transMsg(m){ $('#transFormMsg').textContent = m; }
+$('#transCancel').onclick = () => { resetTransForm(); transMsg(''); };
+
+$('#transForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!isAdmin()) { transMsg('Only admin can add or edit trips.'); return; }
+  const f = e.target.elements;
+  const gross = num(f.gross.value), tare = num(f.tare.value);
+  let net = num(f.net.value);
+  if (!net && gross) net = gross - tare;
+  const data = {
+    date: f.date.value, vehicle: norm(f.vehicle.value), driver: norm(f.driver.value), mobile: f.mobile.value.trim(),
+    from: f.from.value.trim(), material: f.material.value.trim(), gross, tare, net,
+    to: f.to.value.trim(), company: norm(f.company.value), status: f.status.value,
+    unloaded: f.unloaded.value, advance: num(f.advance.value), remark: f.remark.value.trim()
+  };
+  if (!data.date || !data.vehicle || !net) { transMsg('Date, vehicle number and weight are required.'); return; }
+  transMsg('Saving...');
+  try {
+    const payload = editRow ? { action:'update', row: editRow, data } : { action:'add', data };
+    const res = await serverCall(payload);
+    if (!res.ok) throw new Error(res.error || 'save failed');
+    resetTransForm();
+    await loadFromServer();
+    transMsg('Saved to the sheet.');
+  } catch(err) { transMsg('Could not save: ' + err.message); }
+};
+
+function editTrip(row){
+  if (!isAdmin()) return;
+  const t = trips.find(x => x.row === row); if (!t) return;
+  editRow = row;
+  const f = $('#transForm').elements;
+  f.date.value = t.date || ''; f.vehicle.value = t.vehicle; f.driver.value = t.driver || '';
+  f.mobile.value = t.mobile || ''; f.from.value = t.from || ''; f.material.value = t.material || '';
+  f.gross.value = t.gross || ''; f.tare.value = t.tare || ''; f.net.value = t.kg || '';
+  f.to.value = t.to || ''; f.company.value = t.seller || ''; f.status.value = t.status || 'Reached';
+  f.unloaded.value = /^y/i.test(t.unloaded || '') ? 'Yes' : 'No';
+  f.advance.value = t.advance || ''; f.remark.value = t.remark || '';
+  $('#transFormTitle').textContent = 'Edit trip (row ' + row + ')';
+  $('#transSave').textContent = 'Update';
+  $('#transCancel').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+async function deleteTrip(row){
+  if (!isAdmin()) return;
+  if (!confirm('Delete this trip from the Google Sheet?')) return;
+  try {
+    const res = await serverCall({ action:'delete', row });
+    if (!res.ok) throw new Error(res.error || 'delete failed');
+    await loadFromServer();
+  } catch(err) { alert('Could not delete: ' + err.message); }
+}
+
+
+// Users and admin: upload a trips CSV into the Google Sheet (skips trips already in the sheet)
+async function uploadTripsCSV(f){
+  tMsg('Uploading ' + f.name + '...');
+  try {
+    const res0 = parseTransportCSV(await f.text());
+    if (!res0.list.length) { tMsg(res0.msg); return; }
+    const key = t => `${t.vehicle}|${t.date}|${t.kg}|${t.from}|${t.to}`;
+    const have = new Set(trips.map(key));
+    const fresh = res0.list.filter(t => !have.has(key(t)));
+    if (!fresh.length) { tMsg('All trips in this file are already in the sheet.'); return; }
+    const rows = fresh.map(t => ({
+      date: t.date, vehicle: t.vehicle, driver: t.driver, mobile: '', from: t.from, material: t.material,
+      gross: '', tare: '', net: t.kg, to: t.to, company: t.seller, status: t.status,
+      unloaded: /^y/i.test(t.unloaded || '') ? 'Yes' : 'No', advance: t.advance, remark: t.remark
+    }));
+    const res = await serverCall({ action: 'bulk', rows });
+    if (!res.ok) throw new Error(res.error || 'upload failed');
+    await loadFromServer();
+    tMsg(`${res.added} trips uploaded to the sheet (${res0.list.length - fresh.length} already there, skipped).`);
+  } catch(err) { tMsg('Could not upload: ' + err.message); }
+}
+
+$('#tScriptUrl').onchange = e => localStorage.setItem('gkbio_script_url', e.target.value.trim());
 
 /* ================= refresh and start ================= */
 function refreshAll(){
@@ -767,8 +954,12 @@ tSrc = loadSrc();
 trips = loadTrips();
 $('#tSheetId').value = tSrc.sheetId || DEFAULT_SHEET_ID;
 $('#tTab').value = tSrc.tab || 'Trip Log';
+$('#tScriptUrl').value = scriptUrl();
+if (window.Chart) { Chart.defaults.color = '#3c4a45'; Chart.defaults.borderColor = 'rgba(0,0,0,.06)'; }
+applyRole();
 refreshAll();
 autoLoad();
+if (scriptUrl()) loadFromServer();
 </script>
 </body>
 </html>
