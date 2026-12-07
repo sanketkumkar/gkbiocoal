@@ -1,0 +1,34 @@
+# File path in the repo: .github/workflows/sync-data.yml
+# Every 10 minutes GitHub copies the sheet data (through the Apps Scripts) into data/raw.json and data/transport.json.
+name: Sync sheet data
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch raw material and transport data
+        env:
+          RAW_URL: https://script.google.com/macros/s/AKfycbzMm4aNV63VQMgeG_Ws2cFPTKA__ONJzqUpfRgOhzUefq7PlMWDnh0Pf5hxLqsQEz2q/exec
+          TRANSPORT_URL: https://script.google.com/macros/s/AKfycby8M03qeWi_bqWxkrd7x7E0kmQRcpjF_1T14GYTHNrD0YHvL0U9etRQLc6JsXdGGdyj/exec
+        run: |
+          mkdir -p data
+          curl -sL --fail "$RAW_URL?action=list" -o data/raw.json
+          curl -sL --fail "$TRANSPORT_URL?action=list" -o data/transport.json
+          python3 -c "import json; json.load(open('data/raw.json')); json.load(open('data/transport.json')); print('JSON ok')"
+
+      - name: Commit if changed
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Update sheet data" && git push)
